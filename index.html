@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f8f6f2">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="半月ボード">
+<title>ペタッと半月ボード — 日付×重要度の付箋アプリ</title>
+<style>
+  :root {
+    --bg: #f8f6f2;
+    --surface: #ffffff;
+    --ink: #2c2825;
+    --ink-muted: #78716c;
+    --line: #e6e1d8;
+    --line-strong: #d6cfc2;
+    --accent: #e06d3b;
+    --accent-soft: #fdf0e9;
+    --today-bg: rgba(224, 109, 59, 0.06);
+    --today-line: #e06d3b;
+    --sat-bg: rgba(59, 130, 246, 0.045);
+    --sun-bg: rgba(239, 68, 68, 0.045);
+    --sat-ink: #3b6fc2;
+    --sun-ink: #c94747;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(44, 40, 37, 0.08);
+    --shadow-note: 0 4px 10px rgba(44, 40, 37, 0.12), 0 1px 2px rgba(44, 40, 37, 0.08);
+    --shadow-drag: 0 16px 32px rgba(44, 40, 37, 0.22), 0 4px 8px rgba(44, 40, 37, 0.12);
+
+    /* Pastel sticky note palette */
+    --note-yellow-bg: #fff3a1;
+    --note-yellow-top: #f3e06d;
+    --note-yellow-ink: #4a4010;
+
+    --note-pink-bg: #ffd2da;
+    --note-pink-top: #f5b2bf;
+    --note-pink-ink: #5a2230;
+
+    --note-mint-bg: #c9f2dc;
+    --note-mint-top: #9de0bd;
+    --note-mint-ink: #194731;
+
+    --note-blue-bg: #cde8ff;
+    --note-blue-top: #9fd0f7;
+    --note-blue-ink: #173c5c;
+
+    --note-lavender-bg: #e5d4ff;
+    --note-lavender-top: #ccb0f7;
+    --note-lavender-ink: #3c2263;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+  }
+
+  /* Header Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #fff3a1 0%, #ffd2da 100%);
+    border: 1px solid rgba(44,40,37,0.1);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(44,40,37,0.08);
+    transform: rotate(-4deg);
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .period-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+
+  .period-label {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 8px;
+    white-space: nowrap;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    font-size: 14px;
+  }
+  .icon-btn:hover { background: rgba(44, 40, 37, 0.08); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(224, 109, 59, 0.28);
+  }
+  .btn-primary:hover { background: #cb5d2e; border-color: #cb5d2e; }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    padding: 7px 9px;
+  }
+
+  /* Filter Sub-bar */
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subbar::-webkit-scrollbar { display: none; }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .color-dot-btn {
+    appearance: none;
+    border: 2px solid transparent;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+    box-shadow: inset 0 0 0 1px rgba(44,40,37,0.14);
+  }
+  .color-dot-btn:hover { transform: scale(1.12); }
+  .color-dot-btn.active { border-color: var(--ink); transform: scale(1.1); }
+  .color-dot-btn.all-btn {
+    width: auto;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    box-shadow: none;
+  }
+  .color-dot-btn.all-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .status-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .save-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .save-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #34a86e;
+  }
+
+  /* Board Scroll Area */
+  .board-shell {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg);
+  }
+
+  .board-layout {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    grid-template-rows: 48px 1fr;
+    min-width: 960px;
+    min-height: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Corner Cell */
+  .corner-cell {
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 25;
+    background: var(--surface);
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+
+  /* Date Header (X-axis) */
+  .date-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .date-col-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px dashed var(--line);
+    padding: 4px 2px;
+    user-select: none;
+    position: relative;
+  }
+  .date-col-head:last-child { border-right: none; }
+  .date-col-head.sat { background: var(--sat-bg); color: var(--sat-ink); }
+  .date-col-head.sun { background: var(--sun-bg); color: var(--sun-ink); }
+  .date-col-head.today {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .date-col-head.today::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--today-line);
+  }
+
+  .date-num {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .date-dow {
+    font-size: 10px;
+    font-weight: 600;
+    margin-top: 2px;
+    opacity: 0.85;
+  }
+
+  /* Importance Axis (Y-axis) */
+  .y-axis {
+    position: sticky;
+    left: 0;
+    z-index: 15;
+    background: linear-gradient(180deg, #fff5ef 0%, #fcfbf8 50%, #f3f1ed 100%);
+    border-right: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 4px;
+    user-select: none;
+  }
+
+  .y-tick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .y-tick.high { color: #c94e22; }
+  .y-tick.mid { color: #7a6a52; }
+  .y-tick.low { color: #8c867e; }
+  .y-tick small {
+    font-size: 9px;
+    font-weight: 500;
+    opacity: 0.78;
+  }
+
+  /* Main Canvas Area */
+  .canvas-area {
+    position: relative;
+    min-height: 500px;
+    background-image: radial-gradient(rgba(44, 40, 37, 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+    overflow: hidden;
+    touch-action: pan-x pan-y;
+  }
+
+  .grid-cols {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    pointer-events: none;
+  }
+  .grid-col {
+    border-right: 1px dashed var(--line);
+    height: 100%;
+  }
+  .grid-col:last-child { border-right: none; }
+  .grid-col.sat { background: var(--sat-bg); }
+  .grid-col.sun { background: var(--sun-bg); }
+  .grid-col.today {
+    background: var(--today-bg);
+    box-shadow: inset 1px 0 0 rgba(224,109,59,0.22), inset -1px 0 0 rgba(224,109,59,0.22);
+  }
+
+  /* Y-axis guide bands */
+  .band-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed rgba(44, 40, 37, 0.14);
+    pointer-events: none;
+  }
+  .band-line.high-zone { top: 33.33%; }
+  .band-line.low-zone { top: 66.66%; }
+
+  .zone-watermark {
+    position: absolute;
+    right: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(44, 40, 37, 0.18);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Crosshair indicator during drag */
+  .drag-guide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: none;
+    z-index: 5;
+  }
+  .drag-guide.visible { display: block; }
+  .drag-guide-v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1.5px solid rgba(224, 109, 59, 0.55);
+  }
+  .drag-guide-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1.5px solid rgba(224, 109, 59, 0.55);
+  }
+  .drag-badge {
+    position: absolute;
+    transform: translate(-50%, -140%);
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  /* Sticky Notes */
+  .note {
+    position: absolute;
+    width: 112px;
+    min-height: 78px;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+    border-radius: 4px 4px 10px 4px;
+    box-shadow: var(--shadow-note);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .note:hover {
+    z-index: 18;
+    box-shadow: 0 8px 18px rgba(44, 40, 37, 0.18), 0 2px 4px rgba(44, 40, 37, 0.1);
+  }
+
+  .note.dragging {
+    cursor: grabbing;
+    z-index: 100 !important;
+    box-shadow: var(--shadow-drag);
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+    transition: none;
+  }
+
+  .note.done {
+    opacity: 0.58;
+  }
+  .note.done .note-body {
+    text-decoration: line-through;
+  }
+
+  .note[data-color="yellow"] { background: var(--note-yellow-bg); color: var(--note-yellow-ink); }
+  .note[data-color="yellow"] .note-strip { background: var(--note-yellow-top); }
+  .note[data-color="pink"] { background: var(--note-pink-bg); color: var(--note-pink-ink); }
+  .note[data-color="pink"] .note-strip { background: var(--note-pink-top); }
+  .note[data-color="mint"] { background: var(--note-mint-bg); color: var(--note-mint-ink); }
+  .note[data-color="mint"] .note-strip { background: var(--note-mint-top); }
+  .note[data-color="blue"] { background: var(--note-blue-bg); color: var(--note-blue-ink); }
+  .note[data-color="blue"] .note-strip { background: var(--note-blue-top); }
+  .note[data-color="lavender"] { background: var(--note-lavender-bg); color: var(--note-lavender-ink); }
+  .note[data-color="lavender"] .note-strip { background: var(--note-lavender-top); }
+
+  .note-strip {
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.92;
+  }
+
+  .note-check {
+    appearance: none;
+    border: none;
+    background: rgba(255,255,255,0.45);
+    color: inherit;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    font-size: 10px;
+    line-height: 1;
+  }
+  .note-check:hover { background: rgba(255,255,255,0.8); }
+
+  .note-body {
+    padding: 6px 8px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.38;
+    word-break: break-word;
+    white-space: pre-wrap;
+    flex: 1;
+  }
+
+  .empty-hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    text-align: center;
+    padding: 20px;
+  }
+  .empty-hint-box {
+    background: rgba(255,255,255,0.82);
+    border: 1px dashed var(--line-strong);
+    border-radius: 16px;
+    padding: 18px 24px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(44, 40, 37, 0.38);
+    backdrop-filter: blur(2px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 24px 60px rgba(44, 40, 37, 0.28);
+    overflow: hidden;
+    animation: popIn 0.16s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .field textarea,
+  .field input[type="date"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .field textarea:focus,
+  .field input[type="date"]:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .field textarea {
+    min-height: 92px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .slider-wrap input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .color-picker {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .swatch-btn {
+    appearance: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(44,40,37,0.12);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .swatch-btn:hover { transform: scale(1.08); }
+  .swatch-btn.selected {
+    border-color: var(--ink);
+    transform: scale(1.08);
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px 16px;
+    border-top: 1px solid var(--line);
+    gap: 8px;
+  }
+  .modal-foot-right {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-danger {
+    color: #c94747;
+    border-color: #f0c2c2;
+    background: #fff6f6;
+  }
+  .btn-danger:hover { background: #ffe8e8; }
+
+  /* Dropdown Menu */
+  .menu-wrap { position: relative; }
+  .menu-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    box-shadow: 0 14px 32px rgba(44, 40, 37, 0.18);
+    min-width: 210px;
+    padding: 6px;
+    z-index: 60;
+    display: none;
+  }
+  .menu-pop.open { display: block; }
+  .menu-item {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .menu-item:hover { background: var(--bg); }
+  .menu-item.danger { color: #c94747; }
+  .menu-sep {
+    height: 1px;
+    background: var(--line);
+    margin: 4px 6px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .toast-action {
+    appearance: none;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .toast-action:hover { background: rgba(255,255,255,0.32); }
+
+  /* Responsive tweaks */
+  @media (max-width: 680px) {
+    .toolbar { padding: 8px 10px; gap: 6px; }
+    .brand-title { display: none; }
+    .period-label { font-size: 12px; min-width: 104px; padding: 0 4px; }
+    .btn-label-hide-sm { display: none; }
+    .btn-today { padding: 6px 9px; font-size: 12px; }
+    .board-layout { min-width: 820px; }
+    .note { width: 104px; min-height: 70px; }
+    .hint-desktop { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="toolbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4010" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/>
+          <path d="M15 3v6h6"/>
+        </svg>
+      </div>
+      <span class="brand-title">ペタッと半月ボード</span>
+    </div>
+
+    <div class="period-nav" aria-label="表示期間の切り替え">
+      <button class="icon-btn" id="prevPeriodBtn" title="前の半月" aria-label="前の半月">‹</button>
+      <span class="period-label" id="periodLabel">-</span>
+      <button class="icon-btn" id="nextPeriodBtn" title="次の半月" aria-label="次の半月">›</button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="btn btn-today" id="todayBtn" title="今日を含む半月に移動">今日</button>
+      <button class="btn btn-primary" id="addNoteBtn">
+        <span>＋</span><span class="btn-label-hide-sm">付箋を貼る</span>
+      </button>
+      <div class="menu-wrap">
+        <button class="btn btn-ghost" id="menuBtn" title="メニュー" aria-label="メニュー">⋯</button>
+        <div class="menu-pop" id="menuPop">
+          <button class="menu-item" id="exportBtn">📥 バックアップ保存 (JSON)</button>
+          <button class="menu-item" id="importBtn">📤 バックアップ読込 (JSON)</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" id="toggleDoneBtn">👁 完了済みを非表示にする</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" id="clearPeriodBtn">🗑 この半月の付箋を削除</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="filter-group" id="filterGroup" aria-label="色フィルター">
+      <button class="color-dot-btn all-btn active" data-filter="all">すべて</button>
+      <button class="color-dot-btn" data-filter="yellow" style="background: var(--note-yellow-bg)" title="イエロー"></button>
+      <button class="color-dot-btn" data-filter="pink" style="background: var(--note-pink-bg)" title="ピンク"></button>
+      <button class="color-dot-btn" data-filter="mint" style="background: var(--note-mint-bg)" title="ミント"></button>
+      <button class="color-dot-btn" data-filter="blue" style="background: var(--note-blue-bg)" title="ブルー"></button>
+      <button class="color-dot-btn" data-filter="lavender" style="background: var(--note-lavender-bg)" title="ラベンダー"></button>
+    </div>
+    <div class="status-info">
+      <span class="hint-desktop">空白をダブルクリックで新規作成 ／ ドラッグで日付・重要度を変更</span>
+      <span id="countLabel">0枚</span>
+      <span class="save-pill"><span class="save-dot"></span>端末に保存</span>
+    </div>
+  </div>
+
+  <main class="board-shell" id="boardShell">
+    <div class="board-layout" id="boardLayout">
+      <div class="corner-cell">
+        <span>重要</span>
+        <span>↑</span>
+      </div>
+      <div class="date-header" id="dateHeader"></div>
+      <aside class="y-axis" aria-hidden="true">
+        <div class="y-tick high"><span>高</span><small>優先</small></div>
+        <div class="y-tick mid"><span>中</span><small>通常</small></div>
+        <div class="y-tick low"><span>低</span><small>メモ</small></div>
+      </aside>
+      <section class="canvas-area" id="canvasArea" aria-label="付箋ボード">
+        <div class="grid-cols" id="gridCols"></div>
+        <div class="band-line high-zone"></div>
+        <div class="band-line low-zone"></div>
+        <span class="zone-watermark" style="top: 10px;">重要度：高</span>
+        <span class="zone-watermark" style="top: calc(33.33% + 10px);">重要度：中</span>
+        <span class="zone-watermark" style="top: calc(66.66% + 10px);">重要度：低</span>
+        <div class="drag-guide" id="dragGuide">
+          <div class="drag-guide-v" id="dragGuideV"></div>
+          <div class="drag-guide-h" id="dragGuideH"></div>
+          <div class="drag-badge" id="dragBadge"></div>
+        </div>
+        <div id="notesLayer"></div>
+        <div class="empty-hint" id="emptyHint" style="display: none;">
+          <div class="empty-hint-box">
+            この半月にはまだ付箋がありません。<br>
+            「＋ 付箋を貼る」か、ボードの空白をダブルクリックして貼ってみよう。
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Edit / Create Modal -->
+<div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">付箋を貼る</span>
+      <button class="icon-btn" id="closeModalBtn" aria-label="閉じる">✕</button>
+    </div>
+    <form id="noteForm">
+      <div class="modal-body">
+        <div class="field">
+          <label for="noteText">内容</label>
+          <textarea id="noteText" placeholder="例：提出書類をまとめる、牛乳を買う…" maxlength="160" required></textarea>
+        </div>
+
+        <div class="field">
+          <label for="noteDate">日付（横軸）</label>
+          <input type="date" id="noteDate" required>
+        </div>
+
+        <div class="field slider-wrap">
+          <label for="notePriority">
+            <span>重要度（縦軸）</span>
+            <span id="priorityReadout" style="color: var(--accent);">中（50%）</span>
+          </label>
+          <input type="range" id="notePriority" min="0" max="100" value="50">
+          <div class="slider-ticks">
+            <span>低 (0%)</span>
+            <span>中 (50%)</span>
+            <span>高 (100%)</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>付箋の色</label>
+          <div class="color-picker" id="colorPicker">
+            <button type="button" class="swatch-btn selected" data-color="yellow" style="background: var(--note-yellow-bg)" aria-label="イエロー"></button>
+            <button type="button" class="swatch-btn" data-color="pink" style="background: var(--note-pink-bg)" aria-label="ピンク"></button>
+            <button type="button" class="swatch-btn" data-color="mint" style="background: var(--note-mint-bg)" aria-label="ミント"></button>
+            <button type="button" class="swatch-btn" data-color="blue" style="background: var(--note-blue-bg)" aria-label="ブルー"></button>
+            <button type="button" class="swatch-btn" data-color="lavender" style="background: var(--note-lavender-bg)" aria-label="ラベンダー"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div>
+          <button type="button" class="btn btn-danger" id="deleteNoteBtn" style="display: none;">削除</button>
+        </div>
+        <div class="modal-foot-right">
+          <button type="button" class="btn" id="cancelModalBtn">キャンセル</button>
+          <button type="submit" class="btn btn-primary" id="saveNoteBtn">保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<input type="file" id="importFileInput" accept="application/json,.json" style="display: none;">
+
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+  <button class="toast-action" id="toastAction" style="display: none;"></button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'petaboard_halfmonth_v1';
+  const DOW = ['日', '月', '火', '水', '木', '金', '土'];
+  const COLORS = ['yellow', 'pink', 'mint', 'blue', 'lavender'];
+
+  // State
+  let notes = [];
+  let viewYear, viewMonth, viewHalf; // viewHalf: 1 (1-15) or 2 (16-end)
+  let activeFilter = 'all';
+  let hideDone = false;
+  let editingId = null;
+  let selectedColor = 'yellow';
+  let lastDeletedSnapshot = null;
+  let toastTimer = null;
+
+  // DOM refs
+  const periodLabel = document.getElementById('periodLabel');
+  const prevPeriodBtn = document.getElementById('prevPeriodBtn');
+  const nextPeriodBtn = document.getElementById('nextPeriodBtn');
+  const todayBtn = document.getElementById('todayBtn');
+  const addNoteBtn = document.getElementById('addNoteBtn');
+  const menuBtn = document.getElementById('menuBtn');
+  const menuPop = document.getElementById('menuPop');
+  const exportBtn = document.getElementById('exportBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importFileInput = document.getElementById('importFileInput');
+  const toggleDoneBtn = document.getElementById('toggleDoneBtn');
+  const clearPeriodBtn = document.getElementById('clearPeriodBtn');
+  const filterGroup = document.getElementById('filterGroup');
+  const countLabel = document.getElementById('countLabel');
+  const dateHeader = document.getElementById('dateHeader');
+  const gridCols = document.getElementById('gridCols');
+  const canvasArea = document.getElementById('canvasArea');
+  const notesLayer = document.getElementById('notesLayer');
+  const emptyHint = document.getElementById('emptyHint');
+  const dragGuide = document.getElementById('dragGuide');
+  const dragGuideV = document.getElementById('dragGuideV');
+  const dragGuideH = document.getElementById('dragGuideH');
+  const dragBadge = document.getElementById('dragBadge');
+
+  const noteModal = document.getElementById('noteModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const cancelModalBtn = document.getElementById('cancelModalBtn');
+  const noteForm = document.getElementById('noteForm');
+  const noteText = document.getElementById('noteText');
+  const noteDate = document.getElementById('noteDate');
+  const notePriority = document.getElementById('notePriority');
+  const priorityReadout = document.getElementById('priorityReadout');
+  const colorPicker = document.getElementById('colorPicker');
+  const deleteNoteBtn = document.getElementById('deleteNoteBtn');
+
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  const toastAction = document.getElementById('toastAction');
+
+  // Helpers
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toISO(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
+  function getTodayISO() {
+    const t = new Date();
+    return toISO(t.getFullYear(), t.getMonth(), t.getDate());
+  }
+  function getDaysInMonth(y, m) {
+    return new Date(y, m + 1, 0).getDate();
+  }
+  function getPeriodDays() {
+    const start = viewHalf === 1 ? 1 : 16;
+    const end = viewHalf === 1 ? 15 : getDaysInMonth(viewYear, viewMonth);
+    const days = [];
+    for (let d = start; d <= end; d++) {
+      const dt = new Date(viewYear, viewMonth, d);
+      days.push({
+        day: d,
+        dow: dt.getDay(),
+        iso: toISO(viewYear, viewMonth, d)
+      });
+    }
+    return days;
+  }
+  function priorityLabel(val) {
+    if (val >= 67) return `高（${val}%）`;
+    if (val >= 34) return `中（${val}%）`;
+    return `低（${val}%）`;
+  }
+  function hashRotation(id) {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) {
+      h = (h * 31 + id.charCodeAt(i)) % 100;
+    }
+    return ((h % 5) - 2) * 0.9; // -1.8deg to +1.8deg
+  }
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+  function makeId() {
+    return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function formatShortDate(iso) {
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return `${Number(parts[1])}/${Number(parts[2])}`;
+  }
+
+  // Storage (sandbox-safe try/catch)
+  function saveNotes() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone }));
+    } catch (e) {
+      // Ignore storage quota or sandbox errors gracefully
+    }
+  }
+  function loadNotes() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.notes)) {
+          notes = data.notes;
+          hideDone = Boolean(data.hideDone);
+          return true;
+        }
+      }
+    } catch (e) {
+      // Fallback to starter sample notes
+    }
+    return false;
+  }
+
+  function seedSampleNotes() {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = today.getMonth();
+    const d = today.getDate();
+    const maxD = getDaysInMonth(y, m);
+    const start = d <= 15 ? 1 : 16;
+    const end = d <= 15 ? 15 : maxD;
+    const pickDay = (offset) => clamp(d + offset, start, end);
+
+    notes = [
+      {
+        id: makeId(),
+        text: 'ドラッグで日付や重要度を動かしてみよう',
+        date: toISO(y, m, pickDay(0)),
+        priority: 82,
+        color: 'yellow',
+        done: false
+      },
+      {
+        id: makeId(),
+        text: '空白をダブルクリックすると新しい付箋を貼れるよ',
+        date: toISO(y, m, pickDay(2 <= end - d ? 2 : -1)),
+        priority: 52,
+        color: 'mint',
+        done: false
+      },
+      {
+        id: makeId(),
+        text: 'あとで調べたいことメモ',
+        date: toISO(y, m, pickDay(4 <= end - d ? 4 : -2)),
+        priority: 22,
+        color: 'blue',
+        done: false
+      }
+    ];
+    saveNotes();
+  }
+
+  // Toast notification
+  function showToast(msg, actionText, onAction) {
+    toastMsg.textContent = msg;
+    if (actionText && typeof onAction === 'function') {
+      toastAction.textContent = actionText;
+      toastAction.style.display = 'inline-block';
+      toastAction.onclick = () => {
+        onAction();
+        hideToast();
+      };
+    } else {
+      toastAction.style.display = 'none';
+      toastAction.onclick = null;
+    }
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actionText ? 4800 : 2400);
+  }
+  function hideToast() {
+    toast.classList.remove('show');
+  }
+
+  // Period navigation
+  function setPeriodToToday() {
+    const t = new Date();
+    viewYear = t.getFullYear();
+    viewMonth = t.getMonth();
+    viewHalf = t.getDate() <= 15 ? 1 : 2;
+  }
+  function stepPeriod(dir) {
+    if (dir > 0) {
+      if (viewHalf === 1) {
+        viewHalf = 2;
+      } else {
+        viewHalf = 1;
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      }
+    } else {
+      if (viewHalf === 2) {
+        viewHalf = 1;
+      } else {
+        viewHalf = 2;
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      }
+    }
+    render();
+  }
+
+  // Rendering
+  function render() {
+    const days = getPeriodDays();
+    const todayISO = getTodayISO();
+    const halfText = viewHalf === 1 ? '前半' : '後半';
+    periodLabel.textContent = `${viewYear}年${viewMonth + 1}月 ${halfText}`;
+
+    // Grid columns setup
+    const colTemplate = `repeat(${days.length}, minmax(0, 1fr))`;
+    dateHeader.style.gridTemplateColumns = colTemplate;
+    gridCols.style.gridTemplateColumns = colTemplate;
+
+    // Render date header
+    dateHeader.innerHTML = '';
+    gridCols.innerHTML = '';
+    days.forEach((d) => {
+      const cls = [
+        d.dow === 0 ? 'sun' : '',
+        d.dow === 6 ? 'sat' : '',
+        d.iso === todayISO ? 'today' : ''
+      ].filter(Boolean).join(' ');
+
+      const head = document.createElement('div');
+      head.className = `date-col-head ${cls}`;
+      head.innerHTML = `<span class="date-num">${d.day}</span><span class="date-dow">${DOW[d.dow]}</span>`;
+      dateHeader.appendChild(head);
+
+      const col = document.createElement('div');
+      col.className = `grid-col ${cls}`;
+      gridCols.appendChild(col);
+    });
+
+    // Update menu toggle label
+    toggleDoneBtn.textContent = hideDone ? '👁 完了済みを表示する' : '👁 完了済みを非表示にする';
+
+    // Filter notes in current half-month
+    const dayIndexMap = new Map(days.map((d, i) => [d.iso, i]));
+    const visibleNotes = notes.filter((n) => {
+      if (!dayIndexMap.has(n.date)) return false;
+      if (activeFilter !== 'all' && n.color !== activeFilter) return false;
+      if (hideDone && n.done) return false;
+      return true;
+    });
+
+    countLabel.textContent = `${visibleNotes.length}枚`;
+    emptyHint.style.display = visibleNotes.length === 0 ? 'grid' : 'none';
+
+    // Render sticky notes
+    notesLayer.innerHTML = '';
+    visibleNotes.forEach((n) => {
+      const idx = dayIndexMap.get(n.date);
+      const xPct = ((idx + 0.5) / days.length) * 100;
+      const yPct = 8 + ((100 - clamp(n.priority, 0, 100)) / 100) * 84;
+      const rot = hashRotation(n.id);
+
+      const el = document.createElement('div');
+      el.className = `note${n.done ? ' done' : ''}`;
+      el.dataset.id = n.id;
+      el.dataset.color = n.color || 'yellow';
+      el.style.left = `${xPct}%`;
+      el.style.top = `${yPct}%`;
+      el.style.setProperty('--rot', `${rot}deg`);
+
+      const strip = document.createElement('div');
+      strip.className = 'note-strip';
+
+      const dateTag = document.createElement('span');
+      dateTag.textContent = formatShortDate(n.date);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'note-check';
+      checkBtn.title = n.done ? '未完了に戻す' : '完了にする';
+      checkBtn.setAttribute('aria-label', n.done ? '未完了に戻す' : '完了にする');
+      checkBtn.textContent = n.done ? '✓' : '';
+      checkBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      checkBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        n.done = !n.done;
+        saveNotes();
+        render();
+      });
+
+      strip.appendChild(dateTag);
+      strip.appendChild(checkBtn);
+
+      const body = document.createElement('div');
+      body.className = 'note-body';
+      body.textContent = n.text;
+
+      el.appendChild(strip);
+      el.appendChild(body);
+
+      attachDragHandlers(el, n, days);
+      notesLayer.appendChild(el);
+    });
+  }
+
+  // Pointer-based Drag & Click
+  function attachDragHandlers(el, note, days) {
+    let startX = 0, startY = 0;
+    let dragging = false;
+    let pointerId = null;
+    let currentDate = note.date;
+    let currentPriority = note.priority;
+
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      ev.stopPropagation();
+      pointerId = ev.pointerId;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      dragging = false;
+      currentDate = note.date;
+      currentPriority = note.priority;
+      try { el.setPointerCapture(pointerId); } catch (_) {}
+    });
+
+    el.addEventListener('pointermove', (ev) => {
+      if (pointerId !== ev.pointerId) return;
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!dragging && Math.hypot(dx, dy) > 6) {
+        dragging = true;
+        el.classList.add('dragging');
+        dragGuide.classList.add('visible');
+      }
+      if (!dragging) return;
+
+      const rect = canvasArea.getBoundingClientRect();
+      const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
+      const relY = clamp(ev.clientY - rect.top, 0, rect.height);
+
+      const colIdx = clamp(Math.floor((relX / rect.width) * days.length), 0, days.length - 1);
+      currentDate = days[colIdx].iso;
+
+      const usableH = rect.height * 0.84;
+      const normY = clamp((relY - rect.height * 0.08) / usableH, 0, 1);
+      currentPriority = Math.round((1 - normY) * 100);
+
+      const xPct = (relX / rect.width) * 100;
+      const yPct = (relY / rect.height) * 100;
+
+      el.style.left = `${xPct}%`;
+      el.style.top = `${yPct}%`;
+
+      dragGuideV.style.left = `${((colIdx + 0.5) / days.length) * 100}%`;
+      dragGuideH.style.top = `${yPct}%`;
+      dragBadge.style.left = `${clamp(xPct, 10, 90)}%`;
+      dragBadge.style.top = `${clamp(yPct, 12, 95)}%`;
+      dragBadge.textContent = `${formatShortDate(currentDate)} (${DOW[days[colIdx].dow]}) ・ ${priorityLabel(currentPriority)}`;
+    });
+
+    function finishPointer(ev) {
+      if (pointerId !== ev.pointerId) return;
+      try { el.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+
+      if (dragging) {
+        el.classList.remove('dragging');
+        dragGuide.classList.remove('visible');
+        note.date = currentDate;
+        note.priority = currentPriority;
+        saveNotes();
+        render();
+      } else {
+        openEditModal(note);
+      }
+    }
+
+    el.addEventListener('pointerup', finishPointer);
+    el.addEventListener('pointercancel', finishPointer);
+  }
+
+  // Modal helpers
+  function setColorSelection(color) {
+    selectedColor = COLORS.includes(color) ? color : 'yellow';
+    colorPicker.querySelectorAll('.swatch-btn').forEach((btn) => {
+      btn.classList.toggle('selected', btn.dataset.color === selectedColor);
+    });
+  }
+
+  function openCreateModal(presetDate, presetPriority) {
+    editingId = null;
+    modalTitle.textContent = '付箋を貼る';
+    noteText.value = '';
+    const days = getPeriodDays();
+    const todayISO = getTodayISO();
+    const defaultDate = presetDate || (days.some((d) => d.iso === todayISO) ? todayISO : days[0].iso);
+    noteDate.value = defaultDate;
+    const p = typeof presetPriority === 'number' ? presetPriority : 55;
+    notePriority.value = String(p);
+    priorityReadout.textContent = priorityLabel(p);
+    setColorSelection(activeFilter !== 'all' ? activeFilter : 'yellow');
+    deleteNoteBtn.style.display = 'none';
+    noteModal.classList.add('open');
+    setTimeout(() => noteText.focus(), 50);
+  }
+
+  function openEditModal(note) {
+    editingId = note.id;
+    modalTitle.textContent = '付箋を編集';
+    noteText.value = note.text;
+    noteDate.value = note.date;
+    notePriority.value = String(note.priority);
+    priorityReadout.textContent = priorityLabel(note.priority);
+    setColorSelection(note.color);
+    deleteNoteBtn.style.display = 'inline-flex';
+    noteModal.classList.add('open');
+    setTimeout(() => noteText.focus(), 50);
+  }
+
+  function closeModal() {
+    noteModal.classList.remove('open');
+  }
+
+  // Events
+  prevPeriodBtn.addEventListener('click', () => stepPeriod(-1));
+  nextPeriodBtn.addEventListener('click', () => stepPeriod(1));
+  todayBtn.addEventListener('click', () => {
+    setPeriodToToday();
+    render();
+  });
+  addNoteBtn.addEventListener('click', () => openCreateModal());
+
+  // Double-click blank canvas to paste sticky note at exact date & importance
+  canvasArea.addEventListener('dblclick', (ev) => {
+    if (ev.target.closest('.note')) return;
+    const days = getPeriodDays();
+    const rect = canvasArea.getBoundingClientRect();
+    const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
+    const relY = clamp(ev.clientY - rect.top, 0, rect.height);
+    const colIdx = clamp(Math.floor((relX / rect.width) * days.length), 0, days.length - 1);
+    const usableH = rect.height * 0.84;
+    const normY = clamp((relY - rect.height * 0.08) / usableH, 0, 1);
+    const priority = Math.round((1 - normY) * 100);
+    openCreateModal(days[colIdx].iso, priority);
+  });
+
+  // Modal events
+  closeModalBtn.addEventListener('click', closeModal);
+  cancelModalBtn.addEventListener('click', closeModal);
+  noteModal.addEventListener('click', (ev) => {
+    if (ev.target === noteModal) closeModal();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      closeModal();
+      menuPop.classList.remove('open');
+    }
+  });
+
+  notePriority.addEventListener('input', () => {
+    priorityReadout.textContent = priorityLabel(Number(notePriority.value));
+  });
+
+  colorPicker.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.swatch-btn');
+    if (!btn) return;
+    setColorSelection(btn.dataset.color);
+  });
+
+  noteForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const text = noteText.value.trim();
+    const date = noteDate.value;
+    const priority = clamp(Number(notePriority.value), 0, 100);
+    if (!text || !date) return;
+
+    if (editingId) {
+      const target = notes.find((n) => n.id === editingId);
+      if (target) {
+        target.text = text;
+        target.date = date;
+        target.priority = priority;
+        target.color = selectedColor;
+      }
+      showToast('付箋を更新しました');
+    } else {
+      notes.push({
+        id: makeId(),
+        text,
+        date,
+        priority,
+        color: selectedColor,
+        done: false
+      });
+      showToast('付箋を貼りました');
+    }
+
+    // Jump to the period of the saved note if outside current view
+    const [ny, nm, nd] = date.split('-').map(Number);
+    if (ny && nm && nd) {
+      viewYear = ny;
+      viewMonth = nm - 1;
+      viewHalf = nd <= 15 ? 1 : 2;
+    }
+
+    saveNotes();
+    closeModal();
+    render();
+  });
+
+  deleteNoteBtn.addEventListener('click', () => {
+    if (!editingId) return;
+    const idx = notes.findIndex((n) => n.id === editingId);
+    if (idx === -1) return;
+    lastDeletedSnapshot = { note: notes[idx], index: idx };
+    notes.splice(idx, 1);
+    saveNotes();
+    closeModal();
+    render();
+    showToast('付箋を削除しました', '元に戻す', () => {
+      if (lastDeletedSnapshot) {
+        notes.splice(lastDeletedSnapshot.index, 0, lastDeletedSnapshot.note);
+        lastDeletedSnapshot = null;
+        saveNotes();
+        render();
+      }
+    });
+  });
+
+  // Color filters
+  filterGroup.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.color-dot-btn');
+    if (!btn) return;
+    activeFilter = btn.dataset.filter;
+    filterGroup.querySelectorAll('.color-dot-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+
+  // Menu dropdown
+  menuBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    menuPop.classList.toggle('open');
+  });
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.menu-wrap')) {
+      menuPop.classList.remove('open');
+    }
+  });
+
+  toggleDoneBtn.addEventListener('click', () => {
+    hideDone = !hideDone;
+    saveNotes();
+    menuPop.classList.remove('open');
+    render();
+  });
+
+  clearPeriodBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    const days = getPeriodDays();
+    const dateSet = new Set(days.map((d) => d.iso));
+    const removed = notes.filter((n) => dateSet.has(n.date));
+    if (removed.length === 0) {
+      showToast('この半月には付箋がありません');
+      return;
+    }
+    const backup = [...notes];
+    notes = notes.filter((n) => !dateSet.has(n.date));
+    saveNotes();
+    render();
+    showToast(`${removed.length}枚を削除しました`, '元に戻す', () => {
+      notes = backup;
+      saveNotes();
+      render();
+    });
+  });
+
+  exportBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), notes }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `petaboard-${getTodayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('バックアップを保存しました');
+  });
+
+  importBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    importFileInput.click();
+  });
+
+  importFileInput.addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.notes)) throw new Error('invalid');
+        const valid = parsed.notes.filter((n) => n && typeof n.text === 'string' && typeof n.date === 'string');
+        notes = valid.map((n) => ({
+          id: n.id || makeId(),
+          text: n.text,
+          date: n.date,
+          priority: clamp(Number(n.priority) || 50, 0, 100),
+          color: COLORS.includes(n.color) ? n.color : 'yellow',
+          done: Boolean(n.done)
+        }));
+        saveNotes();
+        render();
+        showToast(`${notes.length}枚の付箋を読み込みました`);
+      } catch (err) {
+        showToast('JSONファイルの形式を確認してください');
+      } finally {
+        importFileInput.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Init
+  setPeriodToToday();
+  if (!loadNotes()) {
+    seedSampleNotes();
+  }
+  render();
+  // Register Service Worker for offline PWA use
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
