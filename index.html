@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#f8f6f2">
+<meta name="theme-color" content="#f8f6f2">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,12 +27,10 @@
     --sun-bg: rgba(239, 68, 68, 0.045);
     --sat-ink: #3b6fc2;
     --sun-ink: #c94747;
-    --radius: 12px;
     --shadow-sm: 0 1px 3px rgba(44, 40, 37, 0.08);
-    --shadow-note: 0 4px 10px rgba(44, 40, 37, 0.12), 0 1px 2px rgba(44, 40, 37, 0.08);
-    --shadow-drag: 0 16px 32px rgba(44, 40, 37, 0.22), 0 4px 8px rgba(44, 40, 37, 0.12);
+    --shadow-note: 0 3px 7px rgba(44, 40, 37, 0.13), 0 1px 2px rgba(44, 40, 37, 0.08);
+    --shadow-drag: 0 14px 28px rgba(44, 40, 37, 0.24), 0 4px 8px rgba(44, 40, 37, 0.12);
 
-    /* Pastel sticky note palette */
     --note-yellow-bg: #fff3a1;
     --note-yellow-top: #f3e06d;
     --note-yellow-ink: #4a4010;
@@ -51,6 +50,11 @@
     --note-lavender-bg: #e5d4ff;
     --note-lavender-top: #ccb0f7;
     --note-lavender-ink: #3c2263;
+
+    --day-count: 15;
+    --col-w: 76px;
+    --row-count: 10;
+    --row-h: 68px;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -87,326 +91,175 @@
     flex-shrink: 0;
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
   .brand-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
+    width: 28px; height: 28px; border-radius: 7px;
     background: linear-gradient(135deg, #fff3a1 0%, #ffd2da 100%);
     border: 1px solid rgba(44,40,37,0.1);
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+    display: grid; place-items: center; flex-shrink: 0;
     box-shadow: 0 2px 4px rgba(44,40,37,0.08);
     transform: rotate(-4deg);
   }
 
-  .brand-title {
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
+  .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
 
   .period-nav {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--bg);
-    padding: 3px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
+    display: flex; align-items: center; gap: 4px;
+    background: var(--bg); padding: 3px;
+    border-radius: 999px; border: 1px solid var(--line);
   }
-
-  .period-label {
-    font-size: 13px;
-    font-weight: 700;
-    padding: 0 8px;
-    white-space: nowrap;
-    min-width: 120px;
-    text-align: center;
-  }
+  .period-label { font-size: 13px; font-weight: 700; padding: 0 8px; white-space: nowrap; min-width: 120px; text-align: center; }
 
   .icon-btn {
-    appearance: none;
-    border: none;
-    background: transparent;
-    color: var(--ink);
-    width: 30px;
-    height: 30px;
-    border-radius: 999px;
-    display: inline-grid;
-    place-items: center;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
-    font-size: 14px;
+    appearance: none; border: none; background: transparent; color: var(--ink);
+    width: 30px; height: 30px; border-radius: 999px;
+    display: inline-grid; place-items: center; cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease; font-size: 14px;
   }
   .icon-btn:hover { background: rgba(44, 40, 37, 0.08); }
   .icon-btn:active { transform: scale(0.94); }
 
-  .toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
+  .toolbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   .btn {
-    appearance: none;
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
-    padding: 7px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    transition: all 0.15s ease;
-    font-family: inherit;
+    appearance: none; border: 1px solid var(--line-strong);
+    background: var(--surface); color: var(--ink);
+    font-size: 13px; font-weight: 600; padding: 7px 12px;
+    border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: all 0.15s ease; font-family: inherit;
   }
   .btn:hover { background: var(--bg); }
   .btn:active { transform: scale(0.97); }
-
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 2px 6px rgba(224, 109, 59, 0.28);
-  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(224, 109, 59, 0.28); }
   .btn-primary:hover { background: #cb5d2e; border-color: #cb5d2e; }
-
-  .btn-ghost {
-    border-color: transparent;
-    background: transparent;
-    padding: 7px 9px;
-  }
+  .btn-ghost { border-color: transparent; background: transparent; padding: 7px 9px; }
+  .btn-undo { padding: 7px 10px; font-size: 13px; }
+  .btn-undo:disabled { opacity: 0.36; cursor: not-allowed; }
+  .btn-undo:disabled:hover { background: var(--surface); }
 
   /* Filter Sub-bar */
   .subbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 6px 14px;
-    background: rgba(255, 255, 255, 0.72);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.78);
     border-bottom: 1px solid var(--line);
-    font-size: 12px;
-    color: var(--ink-muted);
-    flex-shrink: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
+    font-size: 12px; color: var(--ink-muted);
+    flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
   }
   .subbar::-webkit-scrollbar { display: none; }
 
-  .filter-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
+  .filter-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
   .color-dot-btn {
-    appearance: none;
-    border: 2px solid transparent;
-    width: 20px;
-    height: 20px;
-    border-radius: 999px;
-    cursor: pointer;
-    padding: 0;
+    appearance: none; border: 2px solid transparent;
+    width: 20px; height: 20px; border-radius: 999px;
+    cursor: pointer; padding: 0;
     transition: transform 0.12s ease, border-color 0.12s ease;
     box-shadow: inset 0 0 0 1px rgba(44,40,37,0.14);
   }
   .color-dot-btn:hover { transform: scale(1.12); }
   .color-dot-btn.active { border-color: var(--ink); transform: scale(1.1); }
   .color-dot-btn.all-btn {
-    width: auto;
-    padding: 0 8px;
-    font-size: 11px;
-    font-weight: 600;
-    background: var(--bg);
-    color: var(--ink);
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    box-shadow: none;
+    width: auto; padding: 0 8px; font-size: 11px; font-weight: 600;
+    background: var(--bg); color: var(--ink);
+    border-radius: 999px; border: 1px solid var(--line-strong); box-shadow: none;
   }
-  .color-dot-btn.all-btn.active {
-    background: var(--ink);
-    color: #fff;
-    border-color: var(--ink);
-  }
+  .color-dot-btn.all-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-  .status-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
+  .status-info { display: flex; align-items: center; gap: 10px; white-space: nowrap; flex-shrink: 0; }
 
-  .save-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    color: var(--ink-muted);
+  .zoom-control {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 999px; padding: 1px 4px;
+    font-size: 11px; font-weight: 600; color: var(--ink);
   }
-  .save-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: #34a86e;
+  .zoom-btn {
+    appearance: none; border: none; background: transparent; color: var(--ink);
+    width: 20px; height: 20px; border-radius: 999px;
+    display: grid; place-items: center; cursor: pointer; font-size: 13px; line-height: 1;
   }
+  .zoom-btn:hover { background: rgba(44,40,37,0.1); }
+  .zoom-readout { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+
+  .save-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-muted); }
+  .save-dot { width: 6px; height: 6px; border-radius: 999px; background: #34a86e; }
 
   /* Board Scroll Area */
   .board-shell {
-    flex: 1;
-    position: relative;
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-    background: var(--bg);
+    flex: 1; position: relative; overflow: auto;
+    -webkit-overflow-scrolling: touch; background: var(--bg);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
 
   .board-layout {
     display: grid;
-    grid-template-columns: 52px 1fr;
-    grid-template-rows: 48px 1fr;
-    min-width: 960px;
-    min-height: 100%;
-    height: 100%;
-    position: relative;
+    grid-template-columns: 54px calc(var(--day-count) * var(--col-w));
+    grid-template-rows: 48px auto auto;
+    width: max-content; position: relative;
   }
 
-  /* Corner Cell */
   .corner-cell {
-    position: sticky;
-    top: 0;
-    left: 0;
-    z-index: 25;
+    position: sticky; top: 0; left: 0; z-index: 25;
     background: var(--surface);
     border-right: 1px solid var(--line-strong);
     border-bottom: 1px solid var(--line-strong);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 700;
-    color: var(--ink-muted);
-    line-height: 1.2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: var(--ink-muted); line-height: 1.2;
   }
 
-  /* Date Header (X-axis) */
   .date-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: grid;
-    background: var(--surface);
+    position: sticky; top: 0; z-index: 20;
+    display: grid; background: var(--surface);
     border-bottom: 1px solid var(--line-strong);
   }
-
   .date-col-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border-right: 1px dashed var(--line);
-    padding: 4px 2px;
-    user-select: none;
-    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-right: 1px dashed var(--line); padding: 4px 2px;
+    user-select: none; position: relative; width: var(--col-w);
   }
   .date-col-head:last-child { border-right: none; }
   .date-col-head.sat { background: var(--sat-bg); color: var(--sat-ink); }
   .date-col-head.sun { background: var(--sun-bg); color: var(--sun-ink); }
-  .date-col-head.today {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
+  .date-col-head.today { background: var(--accent-soft); color: var(--accent); }
   .date-col-head.today::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 3px;
-    background: var(--today-line);
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--today-line);
   }
+  .date-num { font-size: 14px; font-weight: 700; line-height: 1.1; }
+  .date-dow { font-size: 10px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
 
-  .date-num {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.1;
-  }
-  .date-dow {
-    font-size: 10px;
-    font-weight: 600;
-    margin-top: 2px;
-    opacity: 0.85;
-  }
-
-  /* Importance Axis (Y-axis) */
   .y-axis {
-    position: sticky;
-    left: 0;
-    z-index: 15;
+    position: sticky; left: 0; z-index: 15;
+    display: flex; flex-direction: column;
     background: linear-gradient(180deg, #fff5ef 0%, #fcfbf8 50%, #f3f1ed 100%);
-    border-right: 1px solid var(--line-strong);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 18px 4px;
-    user-select: none;
+    border-right: 1px solid var(--line-strong); user-select: none;
   }
+  .y-row-label {
+    height: var(--row-h); display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-bottom: 1px solid rgba(44, 40, 37, 0.08);
+    font-size: 11px; font-weight: 700; color: var(--ink-muted); line-height: 1.15;
+  }
+  .y-row-label.high { color: #c94e22; }
+  .y-row-label.mid { color: #7a6a52; }
+  .y-row-label.low { color: #8c867e; }
+  .y-row-label small { font-size: 9px; font-weight: 600; opacity: 0.8; margin-top: 1px; }
 
-  .y-tick {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 2px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink-muted);
-  }
-  .y-tick.high { color: #c94e22; }
-  .y-tick.mid { color: #7a6a52; }
-  .y-tick.low { color: #8c867e; }
-  .y-tick small {
-    font-size: 9px;
-    font-weight: 500;
-    opacity: 0.78;
-  }
-
-  /* Main Canvas Area */
   .canvas-area {
     position: relative;
-    min-height: 500px;
-    background-image: radial-gradient(rgba(44, 40, 37, 0.08) 1px, transparent 1px);
-    background-size: 18px 18px;
+    width: calc(var(--day-count) * var(--col-w));
+    height: calc(var(--row-count) * var(--row-h));
+    background-color: var(--bg);
     overflow: hidden;
     touch-action: pan-x pan-y;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    cursor: pointer;
   }
 
-  .grid-cols {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    pointer-events: none;
-  }
-  .grid-col {
-    border-right: 1px dashed var(--line);
-    height: 100%;
-  }
+  .grid-cols { position: absolute; inset: 0; display: grid; pointer-events: none; }
+  .grid-col { border-right: 1px dashed var(--line); height: 100%; width: var(--col-w); }
   .grid-col:last-child { border-right: none; }
   .grid-col.sat { background: var(--sat-bg); }
   .grid-col.sun { background: var(--sun-bg); }
@@ -414,101 +267,139 @@
     background: var(--today-bg);
     box-shadow: inset 1px 0 0 rgba(224,109,59,0.22), inset -1px 0 0 rgba(224,109,59,0.22);
   }
-
-  /* Y-axis guide bands */
-  .band-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-top: 1px dashed rgba(44, 40, 37, 0.14);
-    pointer-events: none;
+  .date-col-head { cursor: pointer; }
+  .date-col-head:hover { background: rgba(44, 40, 37, 0.05); }
+  .date-col-head.blocked {
+    background: #ece8e2;
+    color: #9e3232;
   }
-  .band-line.high-zone { top: 33.33%; }
-  .band-line.low-zone { top: 66.66%; }
-
-  .zone-watermark {
+  .date-col-head.blocked .date-num,
+  .date-col-head.blocked .date-dow {
+    opacity: 0.65;
+  }
+  .date-col-head.blocked::before {
+    content: "×";
     position: absolute;
-    right: 14px;
+    right: 3px;
+    top: 2px;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: rgba(44, 40, 37, 0.18);
+    font-weight: 900;
+    color: #c94747;
+    line-height: 1;
+  }
+  .grid-col.blocked {
+    background-color: rgba(120, 113, 108, 0.14);
+    background-image:
+      linear-gradient(to bottom right, transparent calc(50% - 1.5px), rgba(201, 71, 71, 0.34) calc(50% - 1.5px), rgba(201, 71, 71, 0.34) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+      linear-gradient(to top right, transparent calc(50% - 1.5px), rgba(201, 71, 71, 0.34) calc(50% - 1.5px), rgba(201, 71, 71, 0.34) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+    position: relative;
+  }
+  .grid-col.blocked::after {
+    content: "×";
+    position: sticky;
+    top: 40%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(28px, calc(var(--col-w) * 0.55), 56px);
+    font-weight: 300;
+    color: rgba(201, 71, 71, 0.32);
     pointer-events: none;
-    user-select: none;
+    line-height: 1;
+    padding-top: 24px;
   }
 
-  /* Crosshair indicator during drag */
-  .drag-guide {
+  .grid-rows { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+  .grid-row { height: var(--row-h); border-bottom: 1px solid rgba(44, 40, 37, 0.08); }
+  .grid-row.zone-sep { border-bottom: 1.5px dashed rgba(44, 40, 37, 0.18); }
+
+  .group-boxes-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .group-box {
     position: absolute;
-    inset: 0;
+    border-radius: 10px;
     pointer-events: none;
-    display: none;
-    z-index: 5;
+    transition: left 0.24s ease, top 0.24s ease, width 0.24s ease, height 0.24s ease;
   }
-  .drag-guide.visible { display: block; }
-  .drag-guide-v {
+  .group-box-tag {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    border-left: 1.5px solid rgba(224, 109, 59, 0.55);
-  }
-  .drag-guide-h {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 0;
-    border-top: 1.5px solid rgba(224, 109, 59, 0.55);
-  }
-  .drag-badge {
-    position: absolute;
-    transform: translate(-50%, -140%);
-    background: var(--ink);
+    left: 6px;
+    top: -10px;
+    font-size: 9px;
+    font-weight: 800;
     color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 9px;
+    padding: 2px 6px;
     border-radius: 999px;
+    line-height: 1.1;
     white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.14);
+  }
+  .group-links-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+
+  .drop-cell {
+    position: absolute; display: none; pointer-events: none; z-index: 6;
+    background: rgba(224, 109, 59, 0.14);
+    border: 2px dashed var(--accent); border-radius: 8px;
+  }
+  .drop-cell.visible { display: block; }
+  .drop-badge {
+    position: absolute; left: 50%; top: -8px; transform: translate(-50%, -100%);
+    background: var(--ink); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   }
 
-  /* Sticky Notes */
+  /* Sticky Notes: spans 1..N days cleanly */
   .note {
     position: absolute;
-    width: 112px;
-    min-height: 78px;
-    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-    border-radius: 4px 4px 10px 4px;
+    width: calc(var(--col-w) * var(--visible-span, 1) - 10px);
+    height: calc(var(--row-h) - 8px);
+    transform: rotate(var(--rot, 0deg));
+    border-radius: 4px 4px 8px 4px;
     box-shadow: var(--shadow-note);
     cursor: grab;
-    user-select: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     touch-action: none;
-    display: flex;
-    flex-direction: column;
-    transition: box-shadow 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
+    display: flex; flex-direction: column;
+    transition: top 0.28s cubic-bezier(0.22, 1.18, 0.36, 1), width 0.26s cubic-bezier(0.22, 1.22, 0.36, 1), left 0.26s cubic-bezier(0.22, 1.22, 0.36, 1), box-shadow 0.15s ease, transform 0.12s ease, outline-color 0.12s ease;
     z-index: 10;
     overflow: hidden;
   }
+  .note.cont-left { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 3px dotted rgba(44,40,37,0.28); }
+  .note.cont-right { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 3px dotted rgba(44,40,37,0.28); }
 
-  .note:hover {
-    z-index: 18;
-    box-shadow: 0 8px 18px rgba(44, 40, 37, 0.18), 0 2px 4px rgba(44, 40, 37, 0.1);
-  }
-
+  .note:hover { z-index: 18; box-shadow: 0 7px 14px rgba(44, 40, 37, 0.18), 0 2px 4px rgba(44, 40, 37, 0.1); }
   .note.dragging {
-    cursor: grabbing;
-    z-index: 100 !important;
+    cursor: grabbing; z-index: 100 !important;
     box-shadow: var(--shadow-drag);
-    transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+    transform: rotate(0deg) scale(1.03);
     transition: none;
   }
-
-  .note.done {
-    opacity: 0.58;
+  .note.resizing {
+    cursor: ew-resize; z-index: 100 !important;
+    box-shadow: var(--shadow-drag);
+    transform: rotate(0deg) scaleY(1.05);
+    transition:
+      width 0.28s cubic-bezier(0.22, 1.28, 0.36, 1),
+      left 0.28s cubic-bezier(0.22, 1.28, 0.36, 1),
+      box-shadow 0.2s ease,
+      transform 0.22s cubic-bezier(0.22, 1.28, 0.36, 1);
   }
-  .note.done .note-body {
-    text-decoration: line-through;
+  .drop-cell {
+    transition:
+      left 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
+      width 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
+      top 0.16s ease;
+  }
+  .note.group-target {
+    z-index: 30; outline: 3px solid var(--accent); outline-offset: 2px;
+    transform: scale(1.03);
+    box-shadow: 0 10px 22px rgba(224, 109, 59, 0.3);
+  }
+  .note.grouped {
+    box-shadow: 0 3px 7px rgba(44, 40, 37, 0.15), 0 0 0 1.5px rgba(44, 40, 37, 0.14);
+  }
+  .note.child-note {
+    width: max(28px, calc(var(--col-w) * var(--visible-span, 1) - 22px));
   }
 
   .note[data-color="yellow"] { background: var(--note-yellow-bg); color: var(--note-yellow-ink); }
@@ -523,283 +414,594 @@
   .note[data-color="lavender"] .note-strip { background: var(--note-lavender-top); }
 
   .note-strip {
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 5px;
-    font-size: 9px;
-    font-weight: 700;
-    opacity: 0.92;
+    height: 22px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px 0 6px; flex-shrink: 0; gap: 4px; position: relative; z-index: 22;
+  }
+  .note-meta {
+    font-size: 9px; font-weight: 800; opacity: 0.78;
+    display: inline-flex; align-items: center; gap: 3px;
+    line-height: 1; white-space: nowrap; overflow: hidden;
   }
 
   .note-check {
     appearance: none;
-    border: none;
-    background: rgba(255,255,255,0.45);
-    color: inherit;
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    padding: 0;
-    font-size: 10px;
-    line-height: 1;
+    border: 1.5px solid rgba(44,40,37,0.28);
+    background: rgba(255,255,255,0.82);
+    color: #d63232;
+    width: 19px; height: 19px; border-radius: 5px;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    font-size: 13px; font-weight: 900; line-height: 1;
+    margin-left: auto; flex-shrink: 0;
+    position: relative; z-index: 25;
+    box-shadow: 0 1px 2px rgba(44,40,37,0.12);
+    transition: transform 0.1s ease, background 0.12s ease;
   }
-  .note-check:hover { background: rgba(255,255,255,0.8); }
+  .note-check:hover { background: #fff; }
+  .note-check:active { transform: scale(0.9); }
+  .note.done .note-check {
+    background: #fff5f5;
+    border-color: #d63232;
+  }
 
   .note-body {
-    padding: 6px 8px 8px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.38;
-    word-break: break-word;
-    white-space: pre-wrap;
-    flex: 1;
+    padding: 3px 10px 4px;
+    font-size: 11px; font-weight: 700; line-height: 1.25;
+    word-break: break-word; white-space: pre-wrap;
+    flex: 1; overflow: hidden;
   }
 
-  .empty-hint {
+  /* Left & Right Resize Handles */
+  .resize-handle {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    text-align: center;
-    padding: 20px;
+    top: 23px; bottom: 0; width: 13px;
+    cursor: ew-resize;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 15;
+    touch-action: none;
   }
+  .resize-handle.left { left: 0; }
+  .resize-handle.right { right: 0; }
+  .resize-handle::after {
+    content: "";
+    width: 3px; height: 18px; border-radius: 99px;
+    background: rgba(44, 40, 37, 0.22);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .resize-handle:hover::after,
+  .note.resizing .resize-handle::after {
+    background: var(--accent);
+    transform: scaleY(1.25);
+  }
+
+  /* Done state: BIG "済" stamp */
+  .note.done .note-body { opacity: 0.35; }
+  .done-stamp {
+    position: absolute; left: 50%; top: calc(22px + (100% - 22px) / 2);
+    transform: translate(-50%, -50%) rotate(-12deg);
+    font-size: 22px; font-weight: 900; line-height: 1;
+    color: #d63232; border: 2.5px solid #d63232; border-radius: 50%;
+    width: 34px; height: 34px;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.45); pointer-events: none;
+    z-index: 20;
+  }
+  .note.done .done-stamp { display: flex; }
+
+  /* Compact / Ultra-compact row height modes (pinch vertically) */
+  .app.row-compact .y-row-label small { display: none; }
+  .app.row-compact .y-row-label { font-size: 9px; }
+  .app.row-compact .note-strip { height: 14px; padding: 0 3px; }
+  .app.row-compact .note-meta { font-size: 8px; }
+  .app.row-compact .note-check { width: 12px; height: 12px; font-size: 9px; }
+  .app.row-compact .note-body { font-size: 9px; padding: 1px 4px; }
+  .app.row-compact .resize-handle { top: 0; }
+  .app.row-compact .done-stamp {
+    width: 18px; height: 18px; font-size: 11px; border-width: 1.5px;
+    top: 50%;
+  }
+
+  .app.row-tiny .y-row-label { font-size: 0; border-bottom-color: rgba(44,40,37,0.06); }
+  .app.row-tiny .y-row-label small { display: none; }
+  .app.row-tiny .note {
+    height: calc(var(--row-h) - 4px);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(44,40,37,0.14);
+  }
+  .app.row-tiny .note-strip,
+  .app.row-tiny .note-body { display: none; }
+  .app.row-tiny .resize-handle { top: 0; }
+  .app.row-tiny .resize-handle::after { height: 8px; width: 2px; }
+  .app.row-tiny .done-stamp {
+    width: 12px; height: 12px; font-size: 8px; border-width: 1px;
+    top: 50%; left: auto; right: 4px;
+    transform: translate(0, -50%);
+  }
+
+  .empty-hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; padding: 20px; }
   .empty-hint-box {
-    background: rgba(255,255,255,0.82);
-    border: 1px dashed var(--line-strong);
-    border-radius: 16px;
-    padding: 18px 24px;
-    color: var(--ink-muted);
-    font-size: 13px;
-    line-height: 1.6;
+    background: rgba(255,255,255,0.86); border: 1px dashed var(--line-strong);
+    border-radius: 16px; padding: 18px 24px; color: var(--ink-muted); font-size: 13px; line-height: 1.6;
   }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(44, 40, 37, 0.38);
-    backdrop-filter: blur(2px);
-    z-index: 200;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(44, 40, 37, 0.38);
+    backdrop-filter: blur(2px); z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 16px;
   }
   .modal-backdrop.open { display: flex; }
-
   .modal {
-    background: var(--surface);
-    border-radius: 18px;
-    width: 100%;
-    max-width: 400px;
-    box-shadow: 0 24px 60px rgba(44, 40, 37, 0.28);
-    overflow: hidden;
+    background: var(--surface); border-radius: 18px; width: 100%; max-width: 400px;
+    box-shadow: 0 24px 60px rgba(44, 40, 37, 0.28); overflow: hidden;
     animation: popIn 0.16s ease-out;
   }
-  @keyframes popIn {
-    from { opacity: 0; transform: scale(0.95) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  .modal-title { font-size: 15px; font-weight: 700; }
+  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
+  .field { min-width: 0; }
+  .field-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; align-items: end; }
+  .field label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; }
+  .field textarea, .field input[type="date"], .field input[type="number"], .field select {
+    width: 100%; min-width: 0; max-width: 100%; font-family: inherit; font-size: 14px; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line-strong); border-radius: 10px;
+    padding: 0 12px; outline: none; transition: border-color 0.15s ease, background 0.15s ease;
+    -webkit-appearance: none; appearance: none;
   }
-
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px 10px;
-    border-bottom: 1px solid var(--line);
+  .field input[type="date"], .field input[type="number"], .field select {
+    height: 44px; line-height: 44px;
   }
-  .modal-title {
-    font-size: 15px;
-    font-weight: 700;
-  }
-  .modal-body {
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .field label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-muted);
-    margin-bottom: 6px;
-  }
-  .field textarea,
   .field input[type="date"] {
-    width: 100%;
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    padding: 10px 12px;
-    outline: none;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    display: block; text-align: left;
   }
-  .field textarea:focus,
-  .field input[type="date"]:focus {
-    border-color: var(--accent);
-    background: #fff;
+  .field input[type="number"] {
+    text-align: center; font-variant-numeric: tabular-nums;
   }
   .field textarea {
-    min-height: 92px;
-    resize: vertical;
-    line-height: 1.5;
+    padding: 10px 12px;
   }
+  .field textarea:focus, .field input:focus, .field select:focus { border-color: var(--accent); background: #fff; }
+  .field textarea { min-height: 80px; resize: vertical; line-height: 1.5; }
 
-  .slider-wrap input[type="range"] {
-    width: 100%;
-    accent-color: var(--accent);
-    cursor: pointer;
-  }
-  .slider-ticks {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--ink-muted);
-    margin-top: 2px;
-  }
-
-  .color-picker {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  .color-picker { display: flex; gap: 10px; flex-wrap: wrap; }
   .swatch-btn {
-    appearance: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 2px solid transparent;
-    cursor: pointer;
+    appearance: none; width: 34px; height: 34px; border-radius: 10px;
+    border: 2px solid transparent; cursor: pointer;
     box-shadow: inset 0 0 0 1px rgba(44,40,37,0.12);
     transition: transform 0.12s ease, border-color 0.12s ease;
   }
   .swatch-btn:hover { transform: scale(1.08); }
-  .swatch-btn.selected {
-    border-color: var(--ink);
-    transform: scale(1.08);
-  }
+  .swatch-btn.selected { border-color: var(--ink); transform: scale(1.08); }
 
-  .modal-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 18px 16px;
-    border-top: 1px solid var(--line);
+  .group-info-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; font-size: 12px; font-weight: 600;
+  }
+  .done-toggle-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; user-select: none; }
+  .done-toggle-row input { width: 18px; height: 18px; accent-color: #d63232; cursor: pointer; }
+  .parent-action-zone {
+    margin: 0 18px 14px;
+    padding: 12px;
+    background: #fff5f5;
+    border: 1.5px solid #f2c6c6;
+    border-radius: 12px;
+    display: none;
+    flex-direction: column;
     gap: 8px;
   }
-  .modal-foot-right {
-    display: flex;
-    gap: 8px;
+  .parent-action-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9e3232;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .btn-danger {
-    color: #c94747;
-    border-color: #f0c2c2;
-    background: #fff6f6;
+  .btn-delete-parent {
+    width: 100%;
+    justify-content: center;
+    background: #d63232;
+    border-color: #d63232;
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 14px;
+    box-shadow: 0 2px 6px rgba(214, 50, 50, 0.25);
   }
+  .btn-delete-parent:hover { background: #b92626; border-color: #b92626; }
+  .modal-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 16px; border-top: 1px solid var(--line); gap: 8px; }
+  .modal-foot-right { display: flex; gap: 8px; }
+  .btn-danger { color: #c94747; border-color: #f0c2c2; background: #fff6f6; }
   .btn-danger:hover { background: #ffe8e8; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-  /* Dropdown Menu */
   .menu-wrap { position: relative; }
   .menu-pop {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    box-shadow: 0 14px 32px rgba(44, 40, 37, 0.18);
-    min-width: 210px;
-    padding: 6px;
-    z-index: 60;
-    display: none;
+    position: absolute; right: 0; top: calc(100% + 6px);
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 12px; box-shadow: 0 14px 32px rgba(44, 40, 37, 0.18);
+    min-width: 210px; padding: 6px; z-index: 60; display: none;
   }
   .menu-pop.open { display: block; }
   .menu-item {
-    appearance: none;
-    width: 100%;
-    text-align: left;
-    border: none;
-    background: transparent;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 13px;
-    padding: 9px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    appearance: none; width: 100%; text-align: left; border: none;
+    background: transparent; color: var(--ink); font-family: inherit;
+    font-size: 13px; padding: 9px 10px; border-radius: 8px;
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
   }
   .menu-item:hover { background: var(--bg); }
   .menu-item.danger { color: #c94747; }
-  .menu-sep {
-    height: 1px;
-    background: var(--line);
-    margin: 4px 6px;
+  .menu-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+
+  .note.selected {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+    z-index: 20;
   }
 
-  /* Toast */
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--ink);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px 16px;
-    border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
-    opacity: 0;
+  /* Main Workspace: Left Memo Panel + Right Board */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .callout-links-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 300;
+    z-index: 26;
+    overflow: visible;
+  }
+
+  /* Left Memo Panel (shows on empty left space on iPad/Desktop) */
+  .detail-bar {
+    width: 236px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--line-strong);
+    box-shadow: 2px 0 10px rgba(44, 40, 37, 0.05);
+    padding: 12px 12px 16px;
+    overflow-y: auto;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-panel-heading {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
     display: flex;
     align-items: center;
-    gap: 10px;
-    white-space: nowrap;
+    gap: 5px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-    pointer-events: auto;
-  }
-  .toast-action {
-    appearance: none;
-    border: none;
-    background: rgba(255,255,255,0.2);
-    color: #fff;
+  .detail-empty {
     font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    padding: 10px 4px;
+  }
+  .detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 11px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .detail-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .detail-role {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(44, 40, 37, 0.09);
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .detail-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .detail-title {
+    font-size: 13px;
     font-weight: 700;
-    padding: 4px 9px;
+    color: var(--ink);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .detail-memo {
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .detail-memo.muted {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+  .detail-edit-btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
     border-radius: 999px;
     cursor: pointer;
+    flex-shrink: 0;
     font-family: inherit;
+    align-self: flex-end;
+  }
+  .detail-edit-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .detail-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .detail-move-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .detail-drag-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: rgba(44, 40, 37, 0.05);
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    padding: 2px 8px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+  }
+  .detail-drag-handle:active { cursor: grabbing; background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .detail-card.is-reordering {
+    position: relative;
+    z-index: 30;
+    box-shadow: 0 10px 24px rgba(44, 40, 37, 0.22), 0 0 0 2px var(--accent) !important;
+    cursor: grabbing;
+    opacity: 0.96;
+    transition: box-shadow 0.12s ease;
+    touch-action: none;
+  }
+  .detail-card.is-shifting {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .detail-right-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+  }
+  .detail-move-btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 800;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .detail-move-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .detail-move-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .detail-del-btn {
+    appearance: none;
+    border: 1px solid #f0c2c2;
+    background: #fff6f6;
+    color: #c94747;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-family: inherit;
+  }
+  .detail-del-btn:hover { background: #ffe4e4; border-color: #d63232; }
+
+  @media (max-width: 780px) {
+    .workspace { flex-direction: column-reverse; }
+    .detail-bar {
+      width: 100%;
+      max-height: 165px;
+      border-right: none;
+      border-top: 1px solid var(--line-strong);
+      box-shadow: 0 -2px 10px rgba(44, 40, 37, 0.06);
+      padding: 8px 12px 10px;
+    }
+    .detail-content { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .expired-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .expired-overlay.active { display: flex; }
+  .expired-card {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 32px 26px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(44, 40, 37, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .expired-title { font-size: 18px; font-weight: 800; color: var(--ink); margin: 0; }
+  .expired-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.65; margin: 0; }
+
+  /* Dedicated unified Epic ("大親タスク") color — unused by sticky notes */
+  :root {
+    --epic-bg: #334155;
+    --epic-top: #1e293b;
+    --epic-ink: #f8fafc;
+    --epic-border: #0f172a;
+  }
+
+  .epics-lane {
+    position: relative;
+    grid-column: 2;
+    background: #f1f5f9;
+    border-bottom: 2px solid #cbd5e1;
+    min-height: 0;
+    display: none;
+    overflow: hidden;
+  }
+  .epics-lane.has-epics { display: block; }
+  .epics-corner {
+    position: sticky;
+    left: 0;
+    z-index: 22;
+    background: #e2e8f0;
+    border-right: 1px solid var(--line-strong);
+    border-bottom: 2px solid #cbd5e1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: #334155;
+    line-height: 1.2;
+    text-align: center;
+    padding: 2px;
+  }
+  .epics-corner.has-epics { display: flex; }
+
+  .epic-bar {
+    position: absolute;
+    height: 26px;
+    background: var(--epic-bg);
+    color: var(--epic-ink);
+    border: 1.5px solid var(--epic-border);
+    border-radius: 7px;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: width 0.24s ease, left 0.24s ease, transform 0.12s ease;
+    z-index: 5;
+  }
+  .epic-bar:hover { background: var(--epic-top); transform: translateY(-1px); }
+  .epic-bar.cont-left { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 3px dotted #94a3b8; }
+  .epic-bar.cont-right { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 3px dotted #94a3b8; }
+
+  .detail-card.epic-card {
+    background: var(--epic-bg);
+    color: var(--epic-ink);
+    border-color: var(--epic-border);
+    border-left: 4px solid #94a3b8;
+  }
+  .detail-card.epic-card .detail-role { background: rgba(255,255,255,0.18); color: #fff; }
+  .detail-card.epic-card .detail-date,
+  .detail-card.epic-card .detail-memo.muted { color: #cbd5e1; }
+  .detail-card.epic-card .detail-title,
+  .detail-card.epic-card .detail-memo { color: #f8fafc; border-top-color: rgba(255,255,255,0.2); }
+  .detail-card.epic-card .detail-edit-btn {
+    background: rgba(255,255,255,0.16);
+    border-color: rgba(255,255,255,0.3);
+    color: #fff;
+  }
+
+  .epic-group-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 180px; overflow-y: auto; padding: 4px 2px;
+  }
+  .epic-group-item {
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border: 1px solid var(--line-strong); border-radius: 10px;
+    background: var(--bg); cursor: pointer; font-size: 13px; font-weight: 600; user-select: none;
+  }
+  .epic-group-item input { width: 17px; height: 17px; accent-color: var(--epic-bg); cursor: pointer; flex-shrink: 0; }
+  .epic-group-dot { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+  .epic-group-meta { margin-left: auto; font-size: 11px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
+
+  .btn-epic { background: var(--epic-bg); border-color: var(--epic-border); color: #fff; }
+  .btn-epic:hover { background: var(--epic-top); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 600;
+    padding: 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 300; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast-action {
+    appearance: none; border: none; background: rgba(255,255,255,0.2); color: #fff;
+    font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; font-family: inherit;
   }
   .toast-action:hover { background: rgba(255,255,255,0.32); }
 
-  /* Responsive tweaks */
   @media (max-width: 680px) {
     .toolbar { padding: 8px 10px; gap: 6px; }
     .brand-title { display: none; }
     .period-label { font-size: 12px; min-width: 104px; padding: 0 4px; }
     .btn-label-hide-sm { display: none; }
     .btn-today { padding: 6px 9px; font-size: 12px; }
-    .board-layout { min-width: 820px; }
-    .note { width: 104px; min-height: 70px; }
     .hint-desktop { display: none; }
   }
 </style>
@@ -824,7 +1026,11 @@
     </div>
 
     <div class="toolbar-actions">
+      <button class="btn btn-undo" id="undoBtn" title="ひとつ前の状態に戻す" aria-label="元に戻す" disabled>↶<span class="btn-label-hide-sm">戻す</span></button>
       <button class="btn btn-today" id="todayBtn" title="今日を含む半月に移動">今日</button>
+      <button class="btn btn-epic" id="addEpicBtn" title="複数のグループをまとめる大親タスクを作成">
+        <span>＋</span><span class="btn-label-hide-sm">大親</span>
+      </button>
       <button class="btn btn-primary" id="addNoteBtn">
         <span>＋</span><span class="btn-label-hide-sm">付箋を貼る</span>
       </button>
@@ -834,7 +1040,7 @@
           <button class="menu-item" id="exportBtn">📥 バックアップ保存 (JSON)</button>
           <button class="menu-item" id="importBtn">📤 バックアップ読込 (JSON)</button>
           <div class="menu-sep"></div>
-          <button class="menu-item" id="toggleDoneBtn">👁 完了済みを非表示にする</button>
+          <button class="menu-item" id="toggleDoneBtn">👁 「済」を非表示にする</button>
           <div class="menu-sep"></div>
           <button class="menu-item danger" id="clearPeriodBtn">🗑 この半月の付箋を削除</button>
         </div>
@@ -852,46 +1058,59 @@
       <button class="color-dot-btn" data-filter="lavender" style="background: var(--note-lavender-bg)" title="ラベンダー"></button>
     </div>
     <div class="status-info">
-      <span class="hint-desktop">空白をダブルクリックで新規作成 ／ ドラッグで日付・重要度を変更</span>
+      <span class="hint-desktop">空セルはダブルタップで作成 ／ 付箋1回タップで子付箋</span>
+      <div class="zoom-control" title="列幅（横ピンチでも調整可）">
+        <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="列幅を狭く">−</button>
+        <span class="zoom-readout" id="zoomReadout">↔76</span>
+        <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="列幅を広く">＋</button>
+      </div>
+      <div class="zoom-control" title="行の高さ（縦ピンチでも調整可）">
+        <button type="button" class="zoom-btn" id="rowOutBtn" aria-label="行を狭く">−</button>
+        <span class="zoom-readout" id="rowReadout">↕68</span>
+        <button type="button" class="zoom-btn" id="rowInBtn" aria-label="行を広く">＋</button>
+      </div>
       <span id="countLabel">0枚</span>
       <span class="save-pill"><span class="save-dot"></span>端末に保存</span>
     </div>
   </div>
 
-  <main class="board-shell" id="boardShell">
+  <div class="workspace">
+    <aside class="detail-bar" id="detailBar" aria-label="選択中の付箋のメモ">
+      <div class="detail-panel-heading">📝 選択中のメモ</div>
+      <div class="detail-empty" id="detailEmpty">付箋をタップすると、ここにタイトルとメモが表示されます。</div>
+      <div class="detail-content" id="detailContent" style="display: none;"></div>
+    </aside>
+
+    <main class="board-shell" id="boardShell">
     <div class="board-layout" id="boardLayout">
       <div class="corner-cell">
         <span>重要</span>
         <span>↑</span>
       </div>
       <div class="date-header" id="dateHeader"></div>
-      <aside class="y-axis" aria-hidden="true">
-        <div class="y-tick high"><span>高</span><small>優先</small></div>
-        <div class="y-tick mid"><span>中</span><small>通常</small></div>
-        <div class="y-tick low"><span>低</span><small>メモ</small></div>
-      </aside>
+      <div class="epics-corner" id="epicsCorner">大親</div>
+      <div class="epics-lane" id="epicsLane" aria-label="大親タスク一覧"></div>
+      <aside class="y-axis" id="yAxis" aria-hidden="true"></aside>
       <section class="canvas-area" id="canvasArea" aria-label="付箋ボード">
         <div class="grid-cols" id="gridCols"></div>
-        <div class="band-line high-zone"></div>
-        <div class="band-line low-zone"></div>
-        <span class="zone-watermark" style="top: 10px;">重要度：高</span>
-        <span class="zone-watermark" style="top: calc(33.33% + 10px);">重要度：中</span>
-        <span class="zone-watermark" style="top: calc(66.66% + 10px);">重要度：低</span>
-        <div class="drag-guide" id="dragGuide">
-          <div class="drag-guide-v" id="dragGuideV"></div>
-          <div class="drag-guide-h" id="dragGuideH"></div>
-          <div class="drag-badge" id="dragBadge"></div>
+        <div class="grid-rows" id="gridRows"></div>
+        <div class="group-boxes-layer" id="groupBoxesLayer" aria-hidden="true"></div>
+        <svg class="group-links-svg" id="groupLinksSvg" aria-hidden="true"></svg>
+        <div class="drop-cell" id="dropCell">
+          <div class="drop-badge" id="dropBadge"></div>
         </div>
         <div id="notesLayer"></div>
         <div class="empty-hint" id="emptyHint" style="display: none;">
           <div class="empty-hint-box">
             この半月にはまだ付箋がありません。<br>
-            「＋ 付箋を貼る」か、ボードの空白をダブルクリックして貼ってみよう。
+            「＋ 付箋を貼る」か、空のセルをダブルタップして貼ってみよう。
           </div>
         </div>
       </section>
     </div>
-  </main>
+    </main>
+    <svg class="callout-links-svg" id="calloutLinksSvg" aria-hidden="true"></svg>
+  </div>
 </div>
 
 <!-- Edit / Create Modal -->
@@ -904,30 +1123,32 @@
     <form id="noteForm">
       <div class="modal-body">
         <div class="field">
-          <label for="noteText">内容</label>
-          <textarea id="noteText" placeholder="例：提出書類をまとめる、牛乳を買う…" maxlength="160" required></textarea>
+          <label for="noteText">タイトル</label>
+          <textarea id="noteText" placeholder="例：提出書類、牛乳を買う…" maxlength="120" style="min-height: 58px;" required></textarea>
         </div>
-
         <div class="field">
-          <label for="noteDate">日付（横軸）</label>
-          <input type="date" id="noteDate" required>
+          <label for="noteMemo">説明文・メモ（任意）</label>
+          <textarea id="noteMemo" placeholder="詳しい内容やリンク、確認事項など…" maxlength="1000" style="min-height: 70px;"></textarea>
         </div>
 
-        <div class="field slider-wrap">
-          <label for="notePriority">
-            <span>重要度（縦軸）</span>
-            <span id="priorityReadout" style="color: var(--accent);">中（50%）</span>
-          </label>
-          <input type="range" id="notePriority" min="0" max="100" value="50">
-          <div class="slider-ticks">
-            <span>低 (0%)</span>
-            <span>中 (50%)</span>
-            <span>高 (100%)</span>
+        <div class="field-row">
+          <div class="field">
+            <label for="noteDate">開始日（横軸）</label>
+            <input type="date" id="noteDate" required>
+          </div>
+          <div class="field">
+            <label for="noteSpan">日数</label>
+            <input type="number" id="noteSpan" min="1" max="31" value="1" required>
           </div>
         </div>
 
         <div class="field">
-          <label>付箋の色</label>
+          <label for="noteRow">重要度（縦軸：1行に1枚）</label>
+          <select id="noteRow" required></select>
+        </div>
+
+        <div class="field">
+          <label>付箋の色<span id="colorGroupNote" style="font-weight:500;color:var(--accent);display:none;">グループ全体の色が変わります</span></label>
           <div class="color-picker" id="colorPicker">
             <button type="button" class="swatch-btn selected" data-color="yellow" style="background: var(--note-yellow-bg)" aria-label="イエロー"></button>
             <button type="button" class="swatch-btn" data-color="pink" style="background: var(--note-pink-bg)" aria-label="ピンク"></button>
@@ -936,6 +1157,20 @@
             <button type="button" class="swatch-btn" data-color="lavender" style="background: var(--note-lavender-bg)" aria-label="ラベンダー"></button>
           </div>
         </div>
+
+        <div class="group-info-bar" id="groupInfoBar" style="display: none;">
+          <span id="groupInfoText">🔗 グループ</span>
+          <button type="button" class="btn btn-sm" id="ungroupBtn">グループから外す</button>
+        </div>
+
+        <label class="done-toggle-row" id="doneToggleWrap" style="display: none;">
+          <input type="checkbox" id="noteDone">
+          <span>完了にする（「済」スタンプを表示）</span>
+        </label>
+      </div>
+      <div class="parent-action-zone" id="parentActionZone">
+        <span class="parent-action-label" id="parentActionLabel">タップした付箋への操作</span>
+        <button type="button" class="btn btn-delete-parent" id="deleteParentBtn">🗑 この付箋を削除する</button>
       </div>
       <div class="modal-foot">
         <div>
@@ -950,7 +1185,53 @@
   </div>
 </div>
 
+<!-- Epic ("大親タスク") Modal -->
+<div class="modal-backdrop" id="epicModal" role="dialog" aria-modal="true" aria-labelledby="epicModalTitle">
+  <div class="modal">
+    <div class="modal-head" style="background: var(--epic-bg); color: var(--epic-ink);">
+      <span class="modal-title" id="epicModalTitle">大親タスクを作成</span>
+      <button class="icon-btn" id="closeEpicModalBtn" style="color: #fff;" aria-label="閉じる">✕</button>
+    </div>
+    <form id="epicForm">
+      <div class="modal-body">
+        <div class="field">
+          <label for="epicTitle">大親タイトル</label>
+          <textarea id="epicTitle" placeholder="例：年明けリリース全体" maxlength="80" style="min-height: 48px;" required></textarea>
+        </div>
+        <div class="field">
+          <label for="epicMemo">説明文・メモ（任意）</label>
+          <textarea id="epicMemo" placeholder="プロジェクト全体のゴールや確認事項…" maxlength="1000" style="min-height: 64px;"></textarea>
+        </div>
+        <div class="field">
+          <label>まとめるグループ・付箋を選択（複数OK）</label>
+          <div class="epic-group-list" id="epicGroupList"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div>
+          <button type="button" class="btn btn-danger" id="deleteEpicBtn" style="display: none;">大親を削除</button>
+        </div>
+        <div class="modal-foot-right">
+          <button type="button" class="btn" id="cancelEpicModalBtn">キャンセル</button>
+          <button type="submit" class="btn btn-epic">保存</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 <input type="file" id="importFileInput" accept="application/json,.json" style="display: none;">
+
+<div class="expired-overlay" id="expiredOverlay" role="alertdialog" aria-modal="true" aria-labelledby="expiredTitle">
+  <div class="expired-card">
+    <div style="font-size: 38px;">🔒</div>
+    <h1 class="expired-title" id="expiredTitle">利用期間が終了しました</h1>
+    <p class="expired-desc">
+      このアプリの利用期間（2027年1月31日まで）は終了したため、2027年2月以降はご利用いただけません。
+    </p>
+    <button type="button" class="btn" id="expiredExportBtn">📥 データをバックアップ保存 (JSON)</button>
+  </div>
+</div>
 
 <div class="toast" id="toast">
   <span id="toastMsg"></span>
@@ -964,23 +1245,57 @@
   const STORAGE_KEY = 'petaboard_halfmonth_v1';
   const DOW = ['日', '月', '火', '水', '木', '金', '土'];
   const COLORS = ['yellow', 'pink', 'mint', 'blue', 'lavender'];
+  const COLOR_LINE_VAR = {
+    yellow: '#c9b024', pink: '#d46d83', mint: '#48a876', blue: '#4c95cf', lavender: '#8a5fd4'
+  };
+  const BASE_ROW_COUNT = 10;
+  let ROW_COUNT = BASE_ROW_COUNT;
+  const MIN_COL_W = 56;
+  const MAX_COL_W = 190;
+  const DEFAULT_COL_W = 76;
+  const MIN_ROW_H = 16;
+  const MAX_ROW_H = 110;
+  const DEFAULT_ROW_H = 68;
+  const MAX_SPAN = 31;
 
   // State
   let notes = [];
-  let viewYear, viewMonth, viewHalf; // viewHalf: 1 (1-15) or 2 (16-end)
+  let epics = [];
+  let editingEpicId = null;
+  let viewYear, viewMonth, viewHalf;
   let activeFilter = 'all';
   let hideDone = false;
+  let blockedDates = new Set();
+  let colWidth = DEFAULT_COL_W;
+  let rowHeight = DEFAULT_ROW_H;
   let editingId = null;
+  let selectedNoteId = null;
   let selectedColor = 'yellow';
   let lastDeletedSnapshot = null;
+  const MAX_HISTORY = 30;
+  let historyStack = [];
   let toastTimer = null;
 
   // DOM refs
+  const boardShell = document.getElementById('boardShell');
   const periodLabel = document.getElementById('periodLabel');
   const prevPeriodBtn = document.getElementById('prevPeriodBtn');
   const nextPeriodBtn = document.getElementById('nextPeriodBtn');
+  const undoBtn = document.getElementById('undoBtn');
   const todayBtn = document.getElementById('todayBtn');
+  const addEpicBtn = document.getElementById('addEpicBtn');
   const addNoteBtn = document.getElementById('addNoteBtn');
+  const epicsCorner = document.getElementById('epicsCorner');
+  const epicsLane = document.getElementById('epicsLane');
+  const epicModal = document.getElementById('epicModal');
+  const epicModalTitle = document.getElementById('epicModalTitle');
+  const closeEpicModalBtn = document.getElementById('closeEpicModalBtn');
+  const cancelEpicModalBtn = document.getElementById('cancelEpicModalBtn');
+  const epicForm = document.getElementById('epicForm');
+  const epicTitle = document.getElementById('epicTitle');
+  const epicMemo = document.getElementById('epicMemo');
+  const epicGroupList = document.getElementById('epicGroupList');
+  const deleteEpicBtn = document.getElementById('deleteEpicBtn');
   const menuBtn = document.getElementById('menuBtn');
   const menuPop = document.getElementById('menuPop');
   const exportBtn = document.getElementById('exportBtn');
@@ -990,15 +1305,24 @@
   const clearPeriodBtn = document.getElementById('clearPeriodBtn');
   const filterGroup = document.getElementById('filterGroup');
   const countLabel = document.getElementById('countLabel');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomReadout = document.getElementById('zoomReadout');
+  const rowOutBtn = document.getElementById('rowOutBtn');
+  const rowInBtn = document.getElementById('rowInBtn');
+  const rowReadout = document.getElementById('rowReadout');
+  const appEl = document.querySelector('.app');
   const dateHeader = document.getElementById('dateHeader');
+  const yAxis = document.getElementById('yAxis');
   const gridCols = document.getElementById('gridCols');
+  const gridRows = document.getElementById('gridRows');
+  const groupBoxesLayer = document.getElementById('groupBoxesLayer');
+  const groupLinksSvg = document.getElementById('groupLinksSvg');
   const canvasArea = document.getElementById('canvasArea');
   const notesLayer = document.getElementById('notesLayer');
   const emptyHint = document.getElementById('emptyHint');
-  const dragGuide = document.getElementById('dragGuide');
-  const dragGuideV = document.getElementById('dragGuideV');
-  const dragGuideH = document.getElementById('dragGuideH');
-  const dragBadge = document.getElementById('dragBadge');
+  const dropCell = document.getElementById('dropCell');
+  const dropBadge = document.getElementById('dropBadge');
 
   const noteModal = document.getElementById('noteModal');
   const modalTitle = document.getElementById('modalTitle');
@@ -1006,86 +1330,360 @@
   const cancelModalBtn = document.getElementById('cancelModalBtn');
   const noteForm = document.getElementById('noteForm');
   const noteText = document.getElementById('noteText');
+  const noteMemo = document.getElementById('noteMemo');
+  const detailEmpty = document.getElementById('detailEmpty');
+  const detailContent = document.getElementById('detailContent');
+  const workspaceEl = document.querySelector('.workspace');
+  const calloutLinksSvg = document.getElementById('calloutLinksSvg');
   const noteDate = document.getElementById('noteDate');
-  const notePriority = document.getElementById('notePriority');
-  const priorityReadout = document.getElementById('priorityReadout');
+  const noteSpan = document.getElementById('noteSpan');
+  const noteRow = document.getElementById('noteRow');
+  const noteDone = document.getElementById('noteDone');
+  const doneToggleWrap = document.getElementById('doneToggleWrap');
   const colorPicker = document.getElementById('colorPicker');
+  const colorGroupNote = document.getElementById('colorGroupNote');
+  const groupInfoBar = document.getElementById('groupInfoBar');
+  const groupInfoText = document.getElementById('groupInfoText');
+  const ungroupBtn = document.getElementById('ungroupBtn');
+  const parentActionZone = document.getElementById('parentActionZone');
+  const parentActionLabel = document.getElementById('parentActionLabel');
+  const deleteParentBtn = document.getElementById('deleteParentBtn');
   const deleteNoteBtn = document.getElementById('deleteNoteBtn');
 
   const toast = document.getElementById('toast');
   const toastMsg = document.getElementById('toastMsg');
   const toastAction = document.getElementById('toastAction');
 
-  // Helpers
+  // Date utilities (timezone-safe local ISO strings)
   function pad(n) { return String(n).padStart(2, '0'); }
   function toISO(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
+  function parseISO(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function addDays(iso, delta) {
+    const dt = parseISO(iso);
+    dt.setDate(dt.getDate() + delta);
+    return toISO(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  }
+  function diffDays(aISO, bISO) {
+    const a = parseISO(aISO);
+    const b = parseISO(bISO);
+    return Math.round((b - a) / 86400000);
+  }
+  function getNoteSpan(n) { return clamp(Math.round(Number(n.span) || 1), 1, MAX_SPAN); }
+  function getNoteEnd(n) { return addDays(n.date, getNoteSpan(n) - 1); }
+  function rangesOverlap(s1, e1, s2, e2) { return s1 <= e2 && s2 <= e1; }
+
   function getTodayISO() {
     const t = new Date();
     return toISO(t.getFullYear(), t.getMonth(), t.getDate());
   }
-  function getDaysInMonth(y, m) {
-    return new Date(y, m + 1, 0).getDate();
-  }
+  function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
   function getPeriodDays() {
     const start = viewHalf === 1 ? 1 : 16;
     const end = viewHalf === 1 ? 15 : getDaysInMonth(viewYear, viewMonth);
     const days = [];
     for (let d = start; d <= end; d++) {
       const dt = new Date(viewYear, viewMonth, d);
-      days.push({
-        day: d,
-        dow: dt.getDay(),
-        iso: toISO(viewYear, viewMonth, d)
-      });
+      days.push({ day: d, dow: dt.getDay(), iso: toISO(viewYear, viewMonth, d) });
     }
     return days;
   }
-  function priorityLabel(val) {
-    if (val >= 67) return `高（${val}%）`;
-    if (val >= 34) return `中（${val}%）`;
-    return `低（${val}%）`;
+  function getRowInfo(r) {
+    const rank = ROW_COUNT - r;
+    if (r < 3) return { zone: 'high', label: '高', sub: `${rank}`, text: `高（${rank}行目 / 最優先）` };
+    if (r < 7) return { zone: 'mid', label: '中', sub: `${rank}`, text: `中（${rank}）` };
+    return { zone: 'low', label: '低', sub: `${rank}`, text: `低（${rank}）` };
   }
-  function hashRotation(id) {
+  function priorityToRow(priority) {
+    const p = clamp(Number(priority) || 50, 0, 100);
+    return clamp(Math.round(((100 - p) / 100) * (ROW_COUNT - 1)), 0, ROW_COUNT - 1);
+  }
+  function rowToPriority(r) { return Math.round(((ROW_COUNT - 1 - r) / (ROW_COUNT - 1)) * 100); }
+  function hashRotation(n) {
+    if (getNoteSpan(n) > 1) return 0; // Multi-day notes stay straight like clean bars
     let h = 0;
-    for (let i = 0; i < id.length; i++) {
-      h = (h * 31 + id.charCodeAt(i)) % 100;
-    }
-    return ((h % 5) - 2) * 0.9; // -1.8deg to +1.8deg
+    for (let i = 0; i < n.id.length; i++) h = (h * 31 + n.id.charCodeAt(i)) % 100;
+    return ((h % 5) - 2) * 0.6;
   }
-  function clamp(v, min, max) {
-    return Math.max(min, Math.min(max, v));
-  }
-  function makeId() {
-    return 'n_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-  }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function makeId(prefix = 'n_') { return prefix + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
   function formatShortDate(iso) {
-    const parts = iso.split('-');
-    if (parts.length !== 3) return iso;
-    return `${Number(parts[1])}/${Number(parts[2])}`;
+    const p = iso.split('-');
+    return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : iso;
   }
 
-  // Storage (sandbox-safe try/catch)
-  function saveNotes() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone }));
-    } catch (e) {
-      // Ignore storage quota or sandbox errors gracefully
+  // Visible slice of a note within the currently shown half-month
+  function getVisibleSlice(n, days) {
+    const pStart = days[0].iso;
+    const pEnd = days[days.length - 1].iso;
+    const nStart = n.date;
+    const nEnd = getNoteEnd(n);
+    if (!rangesOverlap(nStart, nEnd, pStart, pEnd)) return null;
+    const visStart = nStart < pStart ? pStart : nStart;
+    const visEnd = nEnd > pEnd ? pEnd : nEnd;
+    const startIdx = diffDays(pStart, visStart);
+    const visSpan = diffDays(visStart, visEnd) + 1;
+    return {
+      startIdx,
+      visSpan,
+      contLeft: nStart < pStart,
+      contRight: nEnd > pEnd
+    };
+  }
+
+  // Check if a row can accommodate [startISO, endISO] without overlapping another note
+  function isRangeFree(startISO, endISO, row, excludeId) {
+    return !notes.some((n) => {
+      if (n.id === excludeId || n.row !== row) return false;
+      return rangesOverlap(startISO, endISO, n.date, getNoteEnd(n));
+    });
+  }
+
+  function findNearestFreeRowForRange(startISO, span, preferredRow, excludeId) {
+    const endISO = addDays(startISO, span - 1);
+    const pref = clamp(preferredRow, 0, ROW_COUNT - 1);
+    if (isRangeFree(startISO, endISO, pref, excludeId)) return pref;
+    for (let offset = 1; offset < ROW_COUNT; offset++) {
+      if (pref + offset < ROW_COUNT && isRangeFree(startISO, endISO, pref + offset, excludeId)) return pref + offset;
+      if (pref - offset >= 0 && isRangeFree(startISO, endISO, pref - offset, excludeId)) return pref - offset;
     }
+    return null;
+  }
+
+  // Column width (pinch / buttons)
+  function applyColWidth(newW, persist = true) {
+    colWidth = Math.round(clamp(newW, MIN_COL_W, MAX_COL_W));
+    document.documentElement.style.setProperty('--col-w', `${colWidth}px`);
+    zoomReadout.textContent = `↔${colWidth}`;
+    if (persist) saveNotes();
+    drawGroupLinks();
+    scheduleCalloutLinks();
+  }
+
+  function applyRowHeight(newH, persist = true) {
+    rowHeight = Math.round(clamp(newH, MIN_ROW_H, MAX_ROW_H));
+    document.documentElement.style.setProperty('--row-h', `${rowHeight}px`);
+    rowReadout.textContent = `↕${rowHeight}`;
+    if (appEl) {
+      appEl.classList.toggle('row-compact', rowHeight < 46 && rowHeight >= 28);
+      appEl.classList.toggle('row-tiny', rowHeight < 28);
+    }
+    if (persist) saveNotes();
+    drawGroupLinks();
+    scheduleCalloutLinks();
+  }
+
+  // Group helpers
+  function getGroupMembers(groupId) { return groupId ? notes.filter((n) => n.groupId === groupId) : []; }
+
+  function collapseRowIfEmpty(removedRow) {
+    if (typeof removedRow !== 'number') return;
+    if (notes.some((n) => n.row === removedRow)) return;
+    notes.forEach((n) => {
+      if (n.row > removedRow) {
+        n.row -= 1;
+        n.priority = rowToPriority(n.row);
+      }
+    });
+    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, n.row), -1);
+    ROW_COUNT = Math.max(BASE_ROW_COUNT, maxUsedRow + 1);
+    buildRows();
+  }
+
+  function cleanupSingletonGroups() {
+    const counts = new Map();
+    notes.forEach((n) => { if (n.groupId) counts.set(n.groupId, (counts.get(n.groupId) || 0) + 1); });
+    notes.forEach((n) => { if (n.groupId && counts.get(n.groupId) < 2) n.groupId = null; });
+    const validGroupIds = new Set([...counts.entries()].filter(([, c]) => c >= 2).map(([gid]) => gid));
+    const validNoteIds = new Set(notes.map((n) => n.id));
+    epics.forEach((e) => {
+      e.groupIds = (e.groupIds || []).filter((gid) => validGroupIds.has(gid));
+      e.noteIds = (e.noteIds || []).filter((nid) => validNoteIds.has(nid));
+    });
+  }
+
+  function sortGroupByDate(groupId) {
+    const members = getGroupMembers(groupId);
+    if (members.length < 2) return;
+    const byDate = [...members].sort((a, b) => (a.date !== b.date ? a.date.localeCompare(b.date) : a.row - b.row));
+    const count = byDate.length;
+
+    // Try packing all group members into contiguous rows (startRow .. startRow + count - 1)
+    if (count <= ROW_COUNT) {
+      const preferredStart = clamp(Math.min(...members.map((m) => m.row)), 0, ROW_COUNT - count);
+      const canFitBlock = (startRow) => byDate.every((member, idx) => {
+        const r = startRow + idx;
+        const mEnd = getNoteEnd(member);
+        return !notes.some((o) => o.groupId !== groupId && o.row === r && rangesOverlap(member.date, mEnd, o.date, getNoteEnd(o)));
+      });
+
+      let chosenStart = null;
+      if (canFitBlock(preferredStart)) {
+        chosenStart = preferredStart;
+      } else {
+        for (let offset = 1; offset <= ROW_COUNT; offset++) {
+          if (preferredStart + offset <= ROW_COUNT - count && canFitBlock(preferredStart + offset)) {
+            chosenStart = preferredStart + offset; break;
+          }
+          if (preferredStart - offset >= 0 && canFitBlock(preferredStart - offset)) {
+            chosenStart = preferredStart - offset; break;
+          }
+        }
+      }
+
+      if (chosenStart !== null) {
+        byDate.forEach((member, idx) => {
+          member.row = chosenStart + idx;
+          member.priority = rowToPriority(member.row);
+        });
+        syncParentSpan(groupId);
+        return;
+      }
+    }
+
+    // Fallback when no contiguous block is free (e.g. crowded board)
+    const assigned = [];
+    byDate.forEach((member) => {
+      const mEnd = getNoteEnd(member);
+      let desired = clamp(member.row, 0, ROW_COUNT - 1);
+      const conflicts = (r) =>
+        notes.some((o) => o.groupId !== groupId && o.row === r && rangesOverlap(member.date, mEnd, o.date, getNoteEnd(o))) ||
+        assigned.some((o) => o.row === r && rangesOverlap(member.date, mEnd, o.date, getNoteEnd(o)));
+      if (conflicts(desired)) {
+        for (let offset = 1; offset < ROW_COUNT; offset++) {
+          if (desired + offset < ROW_COUNT && !conflicts(desired + offset)) { desired = desired + offset; break; }
+          if (desired - offset >= 0 && !conflicts(desired - offset)) { desired = desired - offset; break; }
+        }
+      }
+      member.row = desired;
+      member.priority = rowToPriority(desired);
+      assigned.push(member);
+    });
+    syncParentSpan(groupId);
+  }
+
+  // Automatically stretch the group's top (parent) note to cover the latest end date of its child notes
+  function syncParentSpan(groupId) {
+    const members = getGroupMembers(groupId);
+    if (members.length < 2) return;
+    const sorted = [...members].sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
+    const parent = sorted[0];
+    const children = sorted.slice(1);
+    let maxChildEnd = parent.date;
+    children.forEach((c) => {
+      const cEnd = getNoteEnd(c);
+      if (cEnd > maxChildEnd) maxChildEnd = cEnd;
+    });
+    const requiredSpan = clamp(diffDays(parent.date, maxChildEnd) + 1, 1, MAX_SPAN);
+    if (getNoteSpan(parent) < requiredSpan) {
+      parent.span = requiredSpan;
+    }
+  }
+
+  function groupTwoNotes(draggedNote, targetNote) {
+    const newGroupId = targetNote.groupId || draggedNote.groupId || makeId('g_');
+    const targetColor = targetNote.color || 'yellow';
+    const oldDraggedGroup = draggedNote.groupId;
+    const oldTargetGroup = targetNote.groupId;
+
+    notes.forEach((n) => {
+      if (
+        n.id === draggedNote.id ||
+        n.id === targetNote.id ||
+        (oldDraggedGroup && n.groupId === oldDraggedGroup) ||
+        (oldTargetGroup && n.groupId === oldTargetGroup)
+      ) {
+        n.groupId = newGroupId;
+        n.color = targetColor;
+      }
+    });
+    sortGroupByDate(newGroupId);
+    cleanupSingletonGroups();
+  }
+
+  function normalizeNotes(list) {
+    const placed = [];
+    return list.map((raw) => {
+      const span = clamp(Math.round(Number(raw.span) || 1), 1, MAX_SPAN);
+      const n = {
+        id: raw.id || makeId('n_'),
+        text: String(raw.text || ''),
+        memo: String(raw.memo || ''),
+        date: String(raw.date || getTodayISO()),
+        span,
+        color: COLORS.includes(raw.color) ? raw.color : 'yellow',
+        done: Boolean(raw.done),
+        groupId: raw.groupId || null,
+        row: typeof raw.row === 'number'
+          ? clamp(Math.round(raw.row), 0, ROW_COUNT - 1)
+          : priorityToRow(raw.priority)
+      };
+      const nEnd = getNoteEnd(n);
+      const conflicts = (r) => placed.some((o) => o.row === r && rangesOverlap(n.date, nEnd, o.date, getNoteEnd(o)));
+      if (conflicts(n.row)) {
+        for (let offset = 1; offset < ROW_COUNT; offset++) {
+          if (n.row + offset < ROW_COUNT && !conflicts(n.row + offset)) { n.row = n.row + offset; break; }
+          if (n.row - offset >= 0 && !conflicts(n.row - offset)) { n.row = n.row - offset; break; }
+        }
+      }
+      n.priority = rowToPriority(n.row);
+      placed.push(n);
+      return n;
+    });
+  }
+
+  // Undo History Helpers
+  function updateUndoButton() {
+    if (!undoBtn) return;
+    undoBtn.disabled = historyStack.length === 0;
+  }
+
+  function pushHistory() {
+    const snap = notes.map((n) => ({ ...n }));
+    historyStack.push(snap);
+    if (historyStack.length > MAX_HISTORY) historyStack.shift();
+    updateUndoButton();
+  }
+
+  function performUndo() {
+    if (historyStack.length === 0) return;
+    const prev = historyStack.pop();
+    notes = prev;
+    pendingNewChildId = null;
+    pendingParentId = null;
+    cleanupSingletonGroups();
+    saveNotes();
+    noteModal.classList.remove('open');
+    render();
+    updateUndoButton();
+    showToast('ひとつ前の状態に戻しました');
+  }
+
+  // Storage
+  function saveNotes() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics })); } catch (e) {}
   }
   function loadNotes() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const data = JSON.parse(raw);
+        if (typeof data.colWidth === 'number') colWidth = Math.round(clamp(data.colWidth, MIN_COL_W, MAX_COL_W));
+        if (typeof data.rowHeight === 'number') rowHeight = Math.round(clamp(data.rowHeight, MIN_ROW_H, MAX_ROW_H));
         if (Array.isArray(data.notes)) {
-          notes = data.notes;
+          notes = normalizeNotes(data.notes);
           hideDone = Boolean(data.hideDone);
+          if (Array.isArray(data.blockedDates)) blockedDates = new Set(data.blockedDates.filter((x) => typeof x === 'string'));
+          if (Array.isArray(data.epics)) epics = data.epics.filter((e) => e && typeof e.title === 'string').map((e) => ({ id: e.id || makeId('e_'), title: e.title, memo: String(e.memo || ''), groupIds: Array.isArray(e.groupIds) ? e.groupIds : [], noteIds: Array.isArray(e.noteIds) ? e.noteIds : [] }));
+          cleanupSingletonGroups();
+          const gids = new Set(notes.map((n) => n.groupId).filter(Boolean));
+          gids.forEach((gid) => syncParentSpan(gid));
           return true;
         }
       }
-    } catch (e) {
-      // Fallback to starter sample notes
-    }
+    } catch (e) {}
     return false;
   }
 
@@ -1098,46 +1696,53 @@
     const start = d <= 15 ? 1 : 16;
     const end = d <= 15 ? 15 : maxD;
     const pickDay = (offset) => clamp(d + offset, start, end);
+    const sampleGroup = 'g_sample1';
 
-    notes = [
+    notes = normalizeNotes([
       {
-        id: makeId(),
-        text: 'ドラッグで日付や重要度を動かしてみよう',
+        id: makeId('n_'),
+        text: '企画ラフ作成（端を引っ張ると伸びるよ）',
+        memo: 'ターゲット層と全体の構成案を3パターンくらい出して整理する。',
         date: toISO(y, m, pickDay(0)),
-        priority: 82,
+        span: Math.min(2, end - pickDay(0) + 1),
+        row: 1,
         color: 'yellow',
+        groupId: sampleGroup,
         done: false
       },
       {
-        id: makeId(),
-        text: '空白をダブルクリックすると新しい付箋を貼れるよ',
+        id: makeId('n_'),
+        text: '打合せで確認',
+        memo: '構成案の方向性とスケジュール感をすり合わせる。',
         date: toISO(y, m, pickDay(2 <= end - d ? 2 : -1)),
-        priority: 52,
-        color: 'mint',
+        span: 1,
+        row: 2,
+        color: 'yellow',
+        groupId: sampleGroup,
         done: false
       },
       {
-        id: makeId(),
-        text: 'あとで調べたいことメモ',
-        date: toISO(y, m, pickDay(4 <= end - d ? 4 : -2)),
-        priority: 22,
-        color: 'blue',
-        done: false
+        id: makeId('n_'),
+        text: '提出物まとめ',
+        memo: 'PDF書き出し済み。チェック完了。',
+        date: toISO(y, m, pickDay(0)),
+        span: 1,
+        row: 5,
+        color: 'pink',
+        groupId: null,
+        done: true
       }
-    ];
+    ]);
+    sortGroupByDate(sampleGroup);
     saveNotes();
   }
 
-  // Toast notification
   function showToast(msg, actionText, onAction) {
     toastMsg.textContent = msg;
     if (actionText && typeof onAction === 'function') {
       toastAction.textContent = actionText;
       toastAction.style.display = 'inline-block';
-      toastAction.onclick = () => {
-        onAction();
-        hideToast();
-      };
+      toastAction.onclick = () => { onAction(); hideToast(); };
     } else {
       toastAction.style.display = 'none';
       toastAction.onclick = null;
@@ -1146,11 +1751,8 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast, actionText ? 4800 : 2400);
   }
-  function hideToast() {
-    toast.classList.remove('show');
-  }
+  function hideToast() { toast.classList.remove('show'); }
 
-  // Period navigation
   function setPeriodToToday() {
     const t = new Date();
     viewYear = t.getFullYear();
@@ -1159,50 +1761,511 @@
   }
   function stepPeriod(dir) {
     if (dir > 0) {
-      if (viewHalf === 1) {
-        viewHalf = 2;
-      } else {
-        viewHalf = 1;
-        viewMonth++;
-        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      }
+      if (viewHalf === 1) viewHalf = 2;
+      else { viewHalf = 1; viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } }
     } else {
-      if (viewHalf === 2) {
-        viewHalf = 1;
-      } else {
-        viewHalf = 2;
-        viewMonth--;
-        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-      }
+      if (viewHalf === 2) viewHalf = 1;
+      else { viewHalf = 2; viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } }
     }
     render();
   }
 
-  // Rendering
+  function syncRowCount() {
+    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, typeof n.row === 'number' ? n.row : 0), 0);
+    const needed = Math.max(BASE_ROW_COUNT, maxUsedRow + 1);
+    if (needed !== ROW_COUNT) {
+      ROW_COUNT = needed;
+      buildRows();
+    }
+    document.documentElement.style.setProperty('--row-count', String(ROW_COUNT));
+  }
+
+  function buildRows() {
+    document.documentElement.style.setProperty('--row-count', String(ROW_COUNT));
+    yAxis.innerHTML = '';
+    gridRows.innerHTML = '';
+    noteRow.innerHTML = '';
+    for (let r = 0; r < ROW_COUNT; r++) {
+      const info = getRowInfo(r);
+      const lbl = document.createElement('div');
+      lbl.className = `y-row-label ${info.zone}`;
+      lbl.innerHTML = `<span>${info.label}</span><small>Lv.${info.sub}</small>`;
+      yAxis.appendChild(lbl);
+
+      const gr = document.createElement('div');
+      gr.className = `grid-row${r === 2 || r === 6 ? ' zone-sep' : ''}`;
+      gridRows.appendChild(gr);
+
+      const opt = document.createElement('option');
+      opt.value = String(r);
+      opt.textContent = info.text;
+      noteRow.appendChild(opt);
+    }
+  }
+
+  function reorderGroupMembers(groupId, fromIdx, toIdx) {
+    if (fromIdx === toIdx) return;
+    const members = [...getGroupMembers(groupId)].sort(
+      (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
+    );
+    if (fromIdx < 0 || fromIdx >= members.length || toIdx < 0 || toIdx >= members.length) return;
+    pushHistory();
+    const rows = members.map((m) => m.row);
+    const [moved] = members.splice(fromIdx, 1);
+    members.splice(toIdx, 0, moved);
+    members.forEach((m, i) => {
+      m.row = rows[i];
+      m.priority = rowToPriority(m.row);
+    });
+    syncParentSpan(groupId);
+    saveNotes();
+    render();
+  }
+
+  function attachDetailCardReorder(card, groupId, groupIdx) {
+    let pointerId = null;
+    let startY = 0;
+    let startX = 0;
+    let dragging = false;
+    let holdTimer = null;
+    let siblings = [];
+    let midYs = [];
+    let stepH = 0;
+    let targetIdx = groupIdx;
+
+    function startDrag(ev) {
+      if (dragging) return;
+      dragging = true;
+      siblings = Array.from(detailContent.querySelectorAll('.detail-card[data-group-member="1"]'));
+      const rects = siblings.map((el) => el.getBoundingClientRect());
+      midYs = rects.map((r) => r.top + r.height / 2);
+      if (rects.length >= 2) {
+        stepH = rects[1].top - rects[0].top;
+      } else {
+        stepH = rects[0] ? rects[0].height + 10 : 80;
+      }
+      targetIdx = groupIdx;
+      card.classList.add('is-reordering');
+      siblings.forEach((el) => { if (el !== card) el.classList.add('is-shifting'); });
+      try { card.setPointerCapture(ev.pointerId); } catch (_) {}
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+    }
+
+    function onPointerDown(ev) {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (ev.target.closest('.detail-del-btn, .detail-edit-btn')) return;
+      const onHandle = Boolean(ev.target.closest('.detail-drag-handle'));
+      pointerId = ev.pointerId;
+      startY = ev.clientY;
+      startX = ev.clientX;
+      dragging = false;
+
+      if (onHandle) {
+        ev.preventDefault();
+        startDrag(ev);
+      } else {
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          if (pointerId === ev.pointerId) startDrag(ev);
+        }, 160);
+      }
+    }
+
+    function onPointerMove(ev) {
+      if (pointerId !== ev.pointerId) return;
+      const dy = ev.clientY - startY;
+      const dx = ev.clientX - startX;
+      if (!dragging) {
+        if (Math.hypot(dx, dy) > 8) {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          pointerId = null;
+        }
+        return;
+      }
+      ev.preventDefault();
+      card.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+      const curMidY = midYs[groupIdx] + dy;
+      let nextTarget = groupIdx;
+      for (let i = 0; i < midYs.length; i++) {
+        if (i < groupIdx && curMidY < midYs[i]) { nextTarget = i; break; }
+        if (i > groupIdx && curMidY > midYs[i]) { nextTarget = i; }
+      }
+      targetIdx = nextTarget;
+
+      siblings.forEach((el, i) => {
+        if (el === card) return;
+        let shift = 0;
+        if (targetIdx > groupIdx && i > groupIdx && i <= targetIdx) {
+          shift = -stepH;
+        } else if (targetIdx < groupIdx && i < groupIdx && i >= targetIdx) {
+          shift = stepH;
+        }
+        el.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    }
+
+    function finishDrag(ev) {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (pointerId !== ev.pointerId) return;
+      const wasDragging = dragging;
+      const finalTarget = targetIdx;
+      pointerId = null;
+      dragging = false;
+      if (wasDragging) {
+        try { card.releasePointerCapture(ev.pointerId); } catch (_) {}
+        card.classList.remove('is-reordering');
+        siblings.forEach((el) => {
+          el.classList.remove('is-shifting');
+          el.style.transform = '';
+        });
+        card.style.transform = '';
+        if (finalTarget !== groupIdx) {
+          reorderGroupMembers(groupId, groupIdx, finalTarget);
+        }
+      }
+    }
+
+    card.addEventListener('pointerdown', onPointerDown);
+    card.addEventListener('pointermove', onPointerMove);
+    card.addEventListener('pointerup', finishDrag);
+    card.addEventListener('pointercancel', finishDrag);
+  }
+
+  function getGroupParent(groupId) {
+    const members = getGroupMembers(groupId);
+    if (members.length < 2) return null;
+    return [...members].sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)))[0];
+  }
+
+  function buildDetailCard(note, roleLabel, groupIdx = -1, groupLen = 0) {
+    const card = document.createElement('div');
+    card.className = 'detail-card';
+    card.dataset.noteId = note.id;
+    card.dataset.color = note.color || 'yellow';
+    card.style.borderLeftColor = COLOR_LINE_VAR[note.color] || '#e06d3b';
+
+    const head = document.createElement('div');
+    head.className = 'detail-card-head';
+
+    const role = document.createElement('span');
+    role.className = 'detail-role';
+    role.textContent = roleLabel;
+
+    const title = document.createElement('span');
+    title.className = 'detail-title';
+    title.textContent = (note.text || '無題').replace(/\n/g, ' ');
+
+    const span = getNoteSpan(note);
+    const dateEl = document.createElement('span');
+    dateEl.className = 'detail-date';
+    dateEl.textContent = span > 1
+      ? `${formatShortDate(note.date)}〜${formatShortDate(getNoteEnd(note))}`
+      : formatShortDate(note.date);
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'detail-edit-btn';
+    editBtn.textContent = '編集';
+    editBtn.addEventListener('click', () => openEditModal(note));
+
+    head.appendChild(role);
+    head.appendChild(dateEl);
+
+    const memoEl = document.createElement('div');
+    const memoText = (note.memo || '').trim();
+    memoEl.className = memoText ? 'detail-memo' : 'detail-memo muted';
+    memoEl.textContent = memoText || 'メモはまだありません';
+
+    card.appendChild(head);
+    card.appendChild(title);
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'detail-del-btn';
+    delBtn.textContent = '削除';
+    delBtn.addEventListener('click', () => {
+      const idx = notes.findIndex((n) => n.id === note.id);
+      if (idx === -1) return;
+      pushHistory();
+      lastDeletedSnapshot = { notes: notes.map((n) => ({ ...n })) };
+      const oldGroupId = note.groupId;
+      const removedRow = notes[idx].row;
+      const shortTitle = (note.text || '').replace(/\n/g, ' ').trim().slice(0, 12);
+      notes.splice(idx, 1);
+      collapseRowIfEmpty(removedRow);
+      cleanupSingletonGroups();
+      if (selectedNoteId === note.id) {
+        const nextMember = oldGroupId ? notes.find((n) => n.groupId === oldGroupId) : null;
+        selectedNoteId = nextMember ? nextMember.id : null;
+      }
+      saveNotes();
+      render();
+      showToast(shortTitle ? `「${shortTitle}」を削除しました` : '付箋を削除しました', '元に戻す', () => {
+        if (lastDeletedSnapshot) {
+          notes = lastDeletedSnapshot.notes;
+          lastDeletedSnapshot = null;
+          ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1);
+          buildRows();
+          selectedNoteId = note.id;
+          saveNotes();
+          render();
+        }
+      });
+    });
+
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'detail-actions';
+
+    if (note.groupId && groupLen > 1 && groupIdx >= 0) {
+      card.dataset.groupMember = '1';
+      const handle = document.createElement('span');
+      handle.className = 'detail-drag-handle';
+      handle.textContent = '⋮⋮ 並替';
+      handle.title = '上下にスライドして行を入れ替え';
+      actionsRow.appendChild(handle);
+      attachDetailCardReorder(card, note.groupId, groupIdx);
+    }
+
+    const rightWrap = document.createElement('div');
+    rightWrap.className = 'detail-right-btns';
+    rightWrap.appendChild(delBtn);
+    rightWrap.appendChild(editBtn);
+    actionsRow.appendChild(rightWrap);
+
+    card.appendChild(memoEl);
+    card.appendChild(actionsRow);
+    return card;
+  }
+
+  function renderDetailBar() {
+    const note = notes.find((n) => n.id === selectedNoteId);
+    if (!note) {
+      detailEmpty.style.display = 'flex';
+      detailContent.style.display = 'none';
+      detailContent.innerHTML = '';
+      return;
+    }
+
+    detailEmpty.style.display = 'none';
+    detailContent.style.display = 'flex';
+    detailContent.innerHTML = '';
+
+    if (note.groupId) {
+      const parentEpic = epics.find((e) => (e.groupIds || []).includes(note.groupId));
+      if (parentEpic) detailContent.appendChild(buildEpicDetailCard(parentEpic));
+
+      const members = [...getGroupMembers(note.groupId)].sort(
+        (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
+      );
+      detailContent.classList.remove('two-col');
+      members.forEach((m, idx) => {
+        const label = idx === 0 ? '親タスク' : `子タスク ${idx}`;
+        const card = buildDetailCard(m, label, idx, members.length);
+        if (m.id === note.id) card.style.boxShadow = '0 0 0 2px var(--ink)';
+        detailContent.appendChild(card);
+      });
+    } else {
+      detailContent.classList.remove('two-col');
+      const parentEpic = epics.find((e) => (e.noteIds || []).includes(note.id));
+      if (parentEpic) detailContent.appendChild(buildEpicDetailCard(parentEpic));
+      detailContent.appendChild(buildDetailCard(note, '付箋'));
+    }
+    scheduleCalloutLinks();
+  }
+
+  let calloutRaf = null;
+  function scheduleCalloutLinks() {
+    if (calloutRaf) return;
+    calloutRaf = requestAnimationFrame(() => {
+      calloutRaf = null;
+      drawCalloutLinks();
+    });
+  }
+
+  function drawCalloutLinks() {
+    if (!workspaceEl || !calloutLinksSvg) return;
+    const wsRect = workspaceEl.getBoundingClientRect();
+    calloutLinksSvg.setAttribute('viewBox', `0 0 ${wsRect.width} ${wsRect.height}`);
+    calloutLinksSvg.innerHTML = '';
+
+    const cards = detailContent.querySelectorAll('.detail-card[data-note-id]');
+    if (!cards.length || detailContent.style.display === 'none') return;
+
+    const shellRect = boardShell.getBoundingClientRect();
+    const isStackedMobile = window.matchMedia('(max-width: 780px)').matches;
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    cards.forEach((card) => {
+      const nid = card.dataset.noteId;
+      const noteEl = notesLayer.querySelector(`.note[data-id="${nid}"]`);
+      if (!noteEl) return;
+
+      const cRect = card.getBoundingClientRect();
+      const nRect = noteEl.getBoundingClientRect();
+
+      // Skip if the note is scrolled completely out of view inside boardShell
+      const noteVisible =
+        nRect.right > shellRect.left + 54 &&
+        nRect.left < shellRect.right &&
+        nRect.bottom > shellRect.top + 48 &&
+        nRect.top < shellRect.bottom;
+      if (!noteVisible) return;
+
+      const stroke = COLOR_LINE_VAR[card.dataset.color] || '#e06d3b';
+      let x1, y1, x2, y2, d;
+
+      if (isStackedMobile) {
+        x1 = cRect.left + cRect.width / 2 - wsRect.left;
+        y1 = cRect.top - wsRect.top;
+        x2 = nRect.left + nRect.width / 2 - wsRect.left;
+        y2 = nRect.bottom - wsRect.top;
+        const my = (y1 + y2) / 2;
+        d = `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`;
+      } else {
+        x1 = cRect.right - wsRect.left;
+        y1 = cRect.top + cRect.height / 2 - wsRect.top;
+        x2 = Math.max(shellRect.left + 54 - wsRect.left, nRect.left - wsRect.left);
+        y2 = nRect.top + nRect.height / 2 - wsRect.top;
+        const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
+        d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      }
+
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', stroke);
+      path.setAttribute('stroke-width', '2');
+      path.setAttribute('stroke-opacity', '0.8');
+      calloutLinksSvg.appendChild(path);
+
+      // Start dot on memo card & end dot on sticky note
+      const dot1 = document.createElementNS(svgNS, 'circle');
+      dot1.setAttribute('cx', String(x1));
+      dot1.setAttribute('cy', String(y1));
+      dot1.setAttribute('r', '4');
+      dot1.setAttribute('fill', stroke);
+      calloutLinksSvg.appendChild(dot1);
+
+      const dot2 = document.createElementNS(svgNS, 'circle');
+      dot2.setAttribute('cx', String(x2));
+      dot2.setAttribute('cy', String(y2));
+      dot2.setAttribute('r', '4');
+      dot2.setAttribute('fill', stroke);
+      calloutLinksSvg.appendChild(dot2);
+    });
+  }
+
+  function drawGroupLinks() {
+    const days = getPeriodDays();
+    const rowH = rowHeight;
+    const groups = new Map();
+
+    notes.forEach((n) => {
+      if (!n.groupId) return;
+      if (activeFilter !== 'all' && n.color !== activeFilter) return;
+      if (hideDone && n.done) return;
+      const slice = getVisibleSlice(n, days);
+      if (!slice) return;
+      if (!groups.has(n.groupId)) groups.set(n.groupId, []);
+      groups.get(n.groupId).push({ note: n, slice });
+    });
+
+    const totalW = days.length * colWidth;
+    const totalH = ROW_COUNT * rowH;
+    groupLinksSvg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+    groupLinksSvg.innerHTML = '';
+    groupBoxesLayer.innerHTML = '';
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    groups.forEach((items) => {
+      if (items.length < 2) return;
+      items.sort((a, b) => (a.note.date !== b.note.date ? a.note.date.localeCompare(b.note.date) : a.note.row - b.note.row));
+      const stroke = COLOR_LINE_VAR[items[0].note.color] || '#78716c';
+
+      // Enclosure box with bold left accent bar
+      const minStartIdx = Math.min(...items.map((it) => it.slice.startIdx));
+      const maxEndIdx = Math.max(...items.map((it) => it.slice.startIdx + it.slice.visSpan));
+      const minRow = Math.min(...items.map((it) => it.note.row));
+      const maxRow = Math.max(...items.map((it) => it.note.row));
+
+      const padX = 2;
+      const padY = 2;
+      const box = document.createElement('div');
+      box.className = 'group-box';
+      box.style.left = `${Math.max(0, minStartIdx * colWidth + padX)}px`;
+      box.style.top = `${Math.max(0, minRow * rowH + padY)}px`;
+      box.style.width = `${(maxEndIdx - minStartIdx) * colWidth - padX * 2}px`;
+      box.style.height = `${(maxRow - minRow + 1) * rowH - padY * 2}px`;
+      box.style.border = `1.5px dashed ${stroke}`;
+      box.style.borderLeft = `5px solid ${stroke}`;
+      box.style.background = `${stroke}18`;
+
+      const tag = document.createElement('span');
+      tag.className = 'group-box-tag';
+      tag.style.background = stroke;
+      tag.textContent = `🔗 ${items.length}枚`;
+      box.appendChild(tag);
+      groupBoxesLayer.appendChild(box);
+      for (let i = 0; i < items.length - 1; i++) {
+        const a = items[i];
+        const b = items[i + 1];
+        const x1 = (a.slice.startIdx + a.slice.visSpan / 2) * colWidth;
+        const y1 = (a.note.row + 0.5) * rowH;
+        const x2 = (b.slice.startIdx + b.slice.visSpan / 2) * colWidth;
+        const y2 = (b.note.row + 0.5) * rowH;
+
+        const path = document.createElementNS(svgNS, 'path');
+        const mx = (x1 + x2) / 2;
+        path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', stroke);
+        path.setAttribute('stroke-width', '2.2');
+        path.setAttribute('stroke-dasharray', '4 4');
+        path.setAttribute('stroke-opacity', '0.72');
+        groupLinksSvg.appendChild(path);
+      }
+    });
+  }
+
   function render() {
+    syncRowCount();
     const days = getPeriodDays();
     const todayISO = getTodayISO();
-    const halfText = viewHalf === 1 ? '前半' : '後半';
-    periodLabel.textContent = `${viewYear}年${viewMonth + 1}月 ${halfText}`;
+    periodLabel.textContent = `${viewYear}年${viewMonth + 1}月 ${viewHalf === 1 ? '前半' : '後半'}`;
 
-    // Grid columns setup
-    const colTemplate = `repeat(${days.length}, minmax(0, 1fr))`;
+    document.documentElement.style.setProperty('--day-count', String(days.length));
+    document.documentElement.style.setProperty('--col-w', `${colWidth}px`);
+    zoomReadout.textContent = `↔${colWidth}`;
+
+    const colTemplate = `repeat(${days.length}, var(--col-w))`;
     dateHeader.style.gridTemplateColumns = colTemplate;
     gridCols.style.gridTemplateColumns = colTemplate;
 
-    // Render date header
     dateHeader.innerHTML = '';
     gridCols.innerHTML = '';
     days.forEach((d) => {
+      const isBlocked = blockedDates.has(d.iso);
       const cls = [
         d.dow === 0 ? 'sun' : '',
         d.dow === 6 ? 'sat' : '',
-        d.iso === todayISO ? 'today' : ''
+        d.iso === todayISO ? 'today' : '',
+        isBlocked ? 'blocked' : ''
       ].filter(Boolean).join(' ');
-
       const head = document.createElement('div');
       head.className = `date-col-head ${cls}`;
+      head.title = isBlocked ? 'タップで作業不可を解除' : 'タップで作業不可の日にする（×）';
       head.innerHTML = `<span class="date-num">${d.day}</span><span class="date-dow">${DOW[d.dow]}</span>`;
+      head.addEventListener('click', () => {
+        if (blockedDates.has(d.iso)) {
+          blockedDates.delete(d.iso);
+          showToast(`${formatShortDate(d.iso)} の作業不可を解除しました`);
+        } else {
+          blockedDates.add(d.iso);
+          showToast(`${formatShortDate(d.iso)} を作業不可の日にしました`);
+        }
+        saveNotes();
+        render();
+      });
       dateHeader.appendChild(head);
 
       const col = document.createElement('div');
@@ -1210,125 +2273,307 @@
       gridCols.appendChild(col);
     });
 
-    // Update menu toggle label
-    toggleDoneBtn.textContent = hideDone ? '👁 完了済みを表示する' : '👁 完了済みを非表示にする';
+    toggleDoneBtn.textContent = hideDone ? '👁 「済」を表示する' : '👁 「済」を非表示にする';
 
-    // Filter notes in current half-month
-    const dayIndexMap = new Map(days.map((d, i) => [d.iso, i]));
-    const visibleNotes = notes.filter((n) => {
-      if (!dayIndexMap.has(n.date)) return false;
-      if (activeFilter !== 'all' && n.color !== activeFilter) return false;
-      if (hideDone && n.done) return false;
-      return true;
+    const visibleItems = [];
+    notes.forEach((n) => {
+      if (activeFilter !== 'all' && n.color !== activeFilter) return;
+      if (hideDone && n.done) return;
+      const slice = getVisibleSlice(n, days);
+      if (slice) visibleItems.push({ note: n, slice });
     });
 
-    countLabel.textContent = `${visibleNotes.length}枚`;
-    emptyHint.style.display = visibleNotes.length === 0 ? 'grid' : 'none';
+    countLabel.textContent = `${visibleItems.length}枚`;
+    emptyHint.style.display = visibleItems.length === 0 ? 'grid' : 'none';
 
-    // Render sticky notes
     notesLayer.innerHTML = '';
-    visibleNotes.forEach((n) => {
-      const idx = dayIndexMap.get(n.date);
-      const xPct = ((idx + 0.5) / days.length) * 100;
-      const yPct = 8 + ((100 - clamp(n.priority, 0, 100)) / 100) * 84;
-      const rot = hashRotation(n.id);
+    visibleItems.forEach(({ note: n, slice }) => {
+      const row = clamp(n.row, 0, ROW_COUNT - 1);
+      const span = getNoteSpan(n);
+      const groupParent = n.groupId ? getGroupParent(n.groupId) : null;
+      const isChild = Boolean(groupParent && groupParent.id !== n.id && !slice.contLeft);
 
       const el = document.createElement('div');
-      el.className = `note${n.done ? ' done' : ''}`;
+      el.className = [
+        'note',
+        n.done ? 'done' : '',
+        n.groupId ? 'grouped' : '',
+        isChild ? 'child-note' : '',
+        n.id === selectedNoteId ? 'selected' : '',
+        slice.contLeft ? 'cont-left' : '',
+        slice.contRight ? 'cont-right' : ''
+      ].filter(Boolean).join(' ');
       el.dataset.id = n.id;
       el.dataset.color = n.color || 'yellow';
-      el.style.left = `${xPct}%`;
-      el.style.top = `${yPct}%`;
-      el.style.setProperty('--rot', `${rot}deg`);
+      el.style.left = `calc(${slice.startIdx} * var(--col-w) + ${isChild ? 17 : 5}px)`;
+      el.style.top = `calc(${row} * var(--row-h) + ${rowHeight < 28 ? 2 : 4}px)`;
+      el.style.setProperty('--visible-span', String(slice.visSpan));
+      el.style.setProperty('--rot', `${hashRotation(n)}deg`);
 
       const strip = document.createElement('div');
       strip.className = 'note-strip';
 
-      const dateTag = document.createElement('span');
-      dateTag.textContent = formatShortDate(n.date);
+      const meta = document.createElement('span');
+      meta.className = 'note-meta';
+      const parts = [];
+      if (n.groupId) parts.push('🔗');
+      if (span > 1) parts.push(`${span}日間`);
+      meta.textContent = parts.join(' ');
+      strip.appendChild(meta);
 
       const checkBtn = document.createElement('button');
       checkBtn.type = 'button';
       checkBtn.className = 'note-check';
-      checkBtn.title = n.done ? '未完了に戻す' : '完了にする';
+      checkBtn.title = n.done ? '未完了に戻す' : '完了にする（済）';
       checkBtn.setAttribute('aria-label', n.done ? '未完了に戻す' : '完了にする');
       checkBtn.textContent = n.done ? '✓' : '';
       checkBtn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      checkBtn.addEventListener('pointerup', (ev) => ev.stopPropagation());
       checkBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
+        pushHistory();
         n.done = !n.done;
         saveNotes();
         render();
       });
-
-      strip.appendChild(dateTag);
       strip.appendChild(checkBtn);
 
       const body = document.createElement('div');
       body.className = 'note-body';
       body.textContent = n.text;
 
+      const stamp = document.createElement('div');
+      stamp.className = 'done-stamp';
+      stamp.textContent = '済';
+      stamp.setAttribute('aria-hidden', 'true');
+
+      const leftHandle = document.createElement('div');
+      leftHandle.className = 'resize-handle left';
+      leftHandle.title = '左端をドラッグして期間を調整';
+
+      const rightHandle = document.createElement('div');
+      rightHandle.className = 'resize-handle right';
+      rightHandle.title = '右端をドラッグして期間を調整';
+
       el.appendChild(strip);
       el.appendChild(body);
+      el.appendChild(stamp);
+      el.appendChild(leftHandle);
+      el.appendChild(rightHandle);
 
+      attachResizeHandler(leftHandle, el, n, days, 'left');
+      attachResizeHandler(rightHandle, el, n, days, 'right');
       attachDragHandlers(el, n, days);
       notesLayer.appendChild(el);
     });
+
+    renderEpicsLane(days);
+    drawGroupLinks();
+    renderDetailBar();
   }
 
-  // Pointer-based Drag & Click
+  // Resize left or right edge to span multiple days
+  function attachResizeHandler(handle, el, note, days, side) {
+    let pointerId = null;
+    let origDate = note.date;
+    let origSpan = getNoteSpan(note);
+    let origEnd = getNoteEnd(note);
+    let nextDate = origDate;
+    let nextSpan = origSpan;
+
+    handle.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (pinchActive) return;
+      ev.stopPropagation();
+      pointerId = ev.pointerId;
+      origDate = note.date;
+      origSpan = getNoteSpan(note);
+      origEnd = getNoteEnd(note);
+      nextDate = origDate;
+      nextSpan = origSpan;
+      el.classList.add('resizing');
+      dropCell.classList.add('visible');
+      try { handle.setPointerCapture(pointerId); } catch (_) {}
+    });
+
+    handle.addEventListener('pointermove', (ev) => {
+      if (pointerId !== ev.pointerId) return;
+      ev.stopPropagation();
+      const rect = canvasArea.getBoundingClientRect();
+      const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
+      const colIdx = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
+      const hoveredISO = days[colIdx].iso;
+
+      if (side === 'right') {
+        if (hoveredISO < origDate) return;
+        let candidateSpan = clamp(diffDays(origDate, hoveredISO) + 1, 1, MAX_SPAN);
+        // Stop before hitting another note on the same row
+        while (candidateSpan > 1 && !isRangeFree(origDate, addDays(origDate, candidateSpan - 1), note.row, note.id)) {
+          candidateSpan--;
+        }
+        nextDate = origDate;
+        nextSpan = candidateSpan;
+      } else {
+        if (hoveredISO > origEnd) return;
+        let candidateDate = hoveredISO;
+        let candidateSpan = clamp(diffDays(candidateDate, origEnd) + 1, 1, MAX_SPAN);
+        while (candidateSpan > 1 && !isRangeFree(candidateDate, origEnd, note.row, note.id)) {
+          candidateDate = addDays(candidateDate, 1);
+          candidateSpan--;
+        }
+        nextDate = candidateDate;
+        nextSpan = candidateSpan;
+      }
+
+      const slice = getVisibleSlice({ date: nextDate, span: nextSpan }, days);
+      if (slice) {
+        el.style.left = `calc(${slice.startIdx} * var(--col-w) + 5px)`;
+        el.style.setProperty('--visible-span', String(slice.visSpan));
+
+        dropCell.style.left = `${slice.startIdx * colWidth}px`;
+        dropCell.style.top = `${note.row * rowHeight}px`;
+        dropCell.style.width = `${slice.visSpan * colWidth}px`;
+        dropCell.style.height = `${rowHeight}px`;
+        const endISO = addDays(nextDate, nextSpan - 1);
+        dropBadge.textContent = nextSpan > 1
+          ? `${formatShortDate(nextDate)}〜${formatShortDate(endISO)}（${nextSpan}日間）`
+          : `${formatShortDate(nextDate)}（1日）`;
+      }
+    });
+
+    function finishResize(ev) {
+      if (pointerId !== ev.pointerId) return;
+      ev.stopPropagation();
+      try { handle.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+      el.classList.remove('resizing');
+      dropCell.classList.remove('visible');
+
+      if (nextDate !== origDate || nextSpan !== origSpan) {
+        pushHistory();
+        note.date = nextDate;
+        note.span = nextSpan;
+        if (note.groupId) sortGroupByDate(note.groupId);
+        saveNotes();
+      }
+      render();
+    }
+
+    handle.addEventListener('pointerup', finishResize);
+    handle.addEventListener('pointercancel', finishResize);
+  }
+
+  // Pointer Drag: move note (preserving span) OR drop onto another note to group
   function attachDragHandlers(el, note, days) {
     let startX = 0, startY = 0;
+    let downTime = 0;
     let dragging = false;
     let pointerId = null;
-    let currentDate = note.date;
-    let currentPriority = note.priority;
+    let targetDate = note.date;
+    let targetRow = note.row;
+    let hoverTargetNote = null;
+    let hoverTargetEl = null;
+
+    function clearGroupTarget() {
+      if (hoverTargetEl) {
+        hoverTargetEl.classList.remove('group-target');
+        hoverTargetEl = null;
+      }
+      hoverTargetNote = null;
+    }
 
     el.addEventListener('pointerdown', (ev) => {
+      if (ev.target.closest('.resize-handle')) return;
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (pinchActive) return;
       ev.stopPropagation();
+      if (selectedNoteId !== note.id) {
+        selectedNoteId = note.id;
+        renderDetailBar();
+      }
       pointerId = ev.pointerId;
       startX = ev.clientX;
       startY = ev.clientY;
+      downTime = Date.now();
       dragging = false;
-      currentDate = note.date;
-      currentPriority = note.priority;
+      targetDate = note.date;
+      targetRow = note.row;
+      clearGroupTarget();
       try { el.setPointerCapture(pointerId); } catch (_) {}
     });
 
     el.addEventListener('pointermove', (ev) => {
       if (pointerId !== ev.pointerId) return;
+      if (pinchActive) {
+        el.classList.remove('dragging');
+        dropCell.classList.remove('visible');
+        clearGroupTarget();
+        pointerId = null;
+        render();
+        return;
+      }
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
       if (!dragging && Math.hypot(dx, dy) > 6) {
         dragging = true;
         el.classList.add('dragging');
-        dragGuide.classList.add('visible');
+        dropCell.classList.add('visible');
       }
       if (!dragging) return;
 
       const rect = canvasArea.getBoundingClientRect();
+      const rowH = rect.height / ROW_COUNT;
       const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
-      const relY = clamp(ev.clientY - rect.top, 0, rect.height);
+      const relY = clamp(ev.clientY - rect.top, 0, rect.height - 1);
 
-      const colIdx = clamp(Math.floor((relX / rect.width) * days.length), 0, days.length - 1);
-      currentDate = days[colIdx].iso;
+      const noteW = el.offsetWidth;
+      const noteH = el.offsetHeight;
+      el.style.left = `${clamp(relX - noteW / 2, 0, Math.max(0, rect.width - noteW))}px`;
+      el.style.top = `${clamp(relY - noteH / 2, 0, rect.height - noteH)}px`;
 
-      const usableH = rect.height * 0.84;
-      const normY = clamp((relY - rect.height * 0.08) / usableH, 0, 1);
-      currentPriority = Math.round((1 - normY) * 100);
+      const colIdx = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
+      const rawRow = clamp(Math.floor(relY / rowH), 0, ROW_COUNT - 1);
+      const hoveredISO = days[colIdx].iso;
 
-      const xPct = (relX / rect.width) * 100;
-      const yPct = (relY / rect.height) * 100;
+      const overlappedNote = notes.find(
+        (n) =>
+          n.id !== note.id &&
+          n.row === rawRow &&
+          hoveredISO >= n.date &&
+          hoveredISO <= getNoteEnd(n) &&
+          (!hideDone || !n.done) &&
+          (activeFilter === 'all' || n.color === activeFilter)
+      );
 
-      el.style.left = `${xPct}%`;
-      el.style.top = `${yPct}%`;
-
-      dragGuideV.style.left = `${((colIdx + 0.5) / days.length) * 100}%`;
-      dragGuideH.style.top = `${yPct}%`;
-      dragBadge.style.left = `${clamp(xPct, 10, 90)}%`;
-      dragBadge.style.top = `${clamp(yPct, 12, 95)}%`;
-      dragBadge.textContent = `${formatShortDate(currentDate)} (${DOW[days[colIdx].dow]}) ・ ${priorityLabel(currentPriority)}`;
+      if (overlappedNote) {
+        const targetDom = notesLayer.querySelector(`.note[data-id="${overlappedNote.id}"]`);
+        if (hoverTargetEl !== targetDom) {
+          clearGroupTarget();
+          hoverTargetEl = targetDom;
+          if (hoverTargetEl) hoverTargetEl.classList.add('group-target');
+        }
+        hoverTargetNote = overlappedNote;
+        dropCell.classList.remove('visible');
+      } else {
+        clearGroupTarget();
+        const span = getNoteSpan(note);
+        const freeRow = findNearestFreeRowForRange(hoveredISO, span, rawRow, note.id);
+        if (freeRow !== null) {
+          targetDate = hoveredISO;
+          targetRow = freeRow;
+          const info = getRowInfo(freeRow);
+          const visEndIdx = Math.min(days.length - 1, colIdx + span - 1);
+          const visSpan = visEndIdx - colIdx + 1;
+          dropCell.classList.add('visible');
+          dropCell.style.left = `${colIdx * colWidth}px`;
+          dropCell.style.top = `${freeRow * rowH}px`;
+          dropCell.style.width = `${visSpan * colWidth}px`;
+          dropCell.style.height = `${rowH}px`;
+          dropBadge.textContent = span > 1
+            ? `${formatShortDate(targetDate)}〜（${span}日間）Lv.${info.sub}`
+            : `${formatShortDate(targetDate)}(${DOW[days[colIdx].dow]}) Lv.${info.sub}`;
+        }
+      }
     });
 
     function finishPointer(ev) {
@@ -1338,13 +2583,36 @@
 
       if (dragging) {
         el.classList.remove('dragging');
-        dragGuide.classList.remove('visible');
-        note.date = currentDate;
-        note.priority = currentPriority;
-        saveNotes();
-        render();
+        dropCell.classList.remove('visible');
+        if (hoverTargetNote) {
+          const targetRef = hoverTargetNote;
+          clearGroupTarget();
+          pushHistory();
+          groupTwoNotes(note, targetRef);
+          saveNotes();
+          render();
+          showToast('グループ化しました（同色・日付の若い方が上）');
+        } else {
+          if (note.date !== targetDate || note.row !== targetRow) pushHistory();
+          note.date = targetDate;
+          note.row = targetRow;
+          note.priority = rowToPriority(targetRow);
+          if (note.groupId) sortGroupByDate(note.groupId);
+          saveNotes();
+          render();
+        }
       } else {
-        openEditModal(note);
+        const heldMs = Date.now() - downTime;
+        if (heldMs >= 400) {
+          // Long-press: only select the note & show left memo/connector line, never open modal
+          clearTimeout(tapTimer);
+          tapTimer = null;
+          lastTapNoteId = null;
+          selectedNoteId = note.id;
+          render();
+        } else {
+          handleNoteTap(note);
+        }
       }
     }
 
@@ -1352,223 +2620,477 @@
     el.addEventListener('pointercancel', finishPointer);
   }
 
+  // Two-finger Pinch-to-Zoom for BOTH column width (X) AND row height (Y)
+  let pinchActive = false;
+  let pinchStartDX = 0;
+  let pinchStartDY = 0;
+  let pinchStartDist = 0;
+  let pinchStartColW = DEFAULT_COL_W;
+  let pinchStartRowH = DEFAULT_ROW_H;
+  let pinchCenterRatioX = 0;
+  let pinchCenterRatioY = 0;
+  let pinchMode = 'both'; // 'x', 'y', or 'both'
+
+  function touchDist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+
+  boardShell.addEventListener('touchstart', (ev) => {
+    if (ev.touches.length === 2) {
+      pinchActive = true;
+      cellTapStart = null;
+      const dx = Math.abs(ev.touches[1].clientX - ev.touches[0].clientX);
+      const dy = Math.abs(ev.touches[1].clientY - ev.touches[0].clientY);
+      pinchStartDX = dx;
+      pinchStartDY = dy;
+      pinchStartDist = Math.hypot(dx, dy);
+      pinchStartColW = colWidth;
+      pinchStartRowH = rowHeight;
+
+      // Choose dominant axis so vertical pinch narrows rows cleanly without accidentally stretching columns
+      if (dy > dx * 1.35) pinchMode = 'y';
+      else if (dx > dy * 1.35) pinchMode = 'x';
+      else pinchMode = 'both';
+
+      const midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+      const midY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+      const shellRect = boardShell.getBoundingClientRect();
+      pinchCenterRatioX = clamp((boardShell.scrollLeft + (midX - shellRect.left) - 54) / (getPeriodDays().length * colWidth), 0, 1);
+      pinchCenterRatioY = clamp((boardShell.scrollTop + (midY - shellRect.top) - 48) / (ROW_COUNT * rowHeight), 0, 1);
+    }
+  }, { passive: true });
+
+  boardShell.addEventListener('touchmove', (ev) => {
+    if (!pinchActive || ev.touches.length !== 2) return;
+    ev.preventDefault();
+    const dx = Math.abs(ev.touches[1].clientX - ev.touches[0].clientX);
+    const dy = Math.abs(ev.touches[1].clientY - ev.touches[0].clientY);
+    const dist = Math.hypot(dx, dy);
+    if (pinchStartDist < 10) return;
+
+    const scaleAll = dist / pinchStartDist;
+    const midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+    const midY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+    const shellRect = boardShell.getBoundingClientRect();
+
+    if (pinchMode === 'x' || pinchMode === 'both') {
+      const sx = pinchStartDX > 20 ? dx / pinchStartDX : scaleAll;
+      applyColWidth(pinchStartColW * (pinchMode === 'x' ? scaleAll : sx), false);
+      boardShell.scrollLeft = Math.max(0, pinchCenterRatioX * getPeriodDays().length * colWidth - (midX - shellRect.left) + 54);
+    }
+    if (pinchMode === 'y' || pinchMode === 'both') {
+      const sy = pinchStartDY > 20 ? dy / pinchStartDY : scaleAll;
+      applyRowHeight(pinchStartRowH * (pinchMode === 'y' ? scaleAll : sy), false);
+      boardShell.scrollTop = Math.max(0, pinchCenterRatioY * ROW_COUNT * rowHeight - (midY - shellRect.top) + 48);
+    }
+  }, { passive: false });
+
+  function endPinch() { if (pinchActive) { pinchActive = false; saveNotes(); } }
+  boardShell.addEventListener('touchend', endPinch, { passive: true });
+  boardShell.addEventListener('touchcancel', endPinch, { passive: true });
+
+  zoomOutBtn.addEventListener('click', () => applyColWidth(colWidth - 14, true));
+  zoomInBtn.addEventListener('click', () => applyColWidth(colWidth + 14, true));
+  rowOutBtn.addEventListener('click', () => applyRowHeight(rowHeight - 10, true));
+  rowInBtn.addEventListener('click', () => applyRowHeight(rowHeight + 10, true));
+
   // Modal helpers
   function setColorSelection(color) {
     selectedColor = COLORS.includes(color) ? color : 'yellow';
-    colorPicker.querySelectorAll('.swatch-btn').forEach((btn) => {
-      btn.classList.toggle('selected', btn.dataset.color === selectedColor);
-    });
+    colorPicker.querySelectorAll('.swatch-btn').forEach((btn) => btn.classList.toggle('selected', btn.dataset.color === selectedColor));
   }
 
-  function openCreateModal(presetDate, presetPriority) {
+  function openCreateModal(presetDate, presetRow) {
     editingId = null;
     modalTitle.textContent = '付箋を貼る';
     noteText.value = '';
+    noteMemo.value = '';
     const days = getPeriodDays();
     const todayISO = getTodayISO();
     const defaultDate = presetDate || (days.some((d) => d.iso === todayISO) ? todayISO : days[0].iso);
     noteDate.value = defaultDate;
-    const p = typeof presetPriority === 'number' ? presetPriority : 55;
-    notePriority.value = String(p);
-    priorityReadout.textContent = priorityLabel(p);
-    setColorSelection(activeFilter !== 'all' ? activeFilter : 'yellow');
+    noteSpan.value = '1';
+    const freeRow = findNearestFreeRowForRange(defaultDate, 1, typeof presetRow === 'number' ? presetRow : 3, null);
+    noteRow.value = String(freeRow !== null ? freeRow : 3);
+    if (activeFilter !== 'all') {
+      setColorSelection(activeFilter);
+    } else {
+      // Auto-pick an unused color (or the least-used color on the current half-month)
+      const pStart = days[0].iso;
+      const pEnd = days[days.length - 1].iso;
+      const counts = Object.fromEntries(COLORS.map((c) => [c, 0]));
+      notes.forEach((n) => {
+        if (rangesOverlap(n.date, getNoteEnd(n), pStart, pEnd) && counts[n.color] !== undefined) {
+          counts[n.color] += 1;
+        }
+      });
+      const leastColor = COLORS.reduce((best, c) => (counts[c] < counts[best] ? c : best), COLORS[0]);
+      setColorSelection(leastColor);
+    }
+    colorGroupNote.style.display = 'none';
+    groupInfoBar.style.display = 'none';
+    doneToggleWrap.style.display = 'none';
+    noteDone.checked = false;
+    parentActionZone.style.display = 'none';
     deleteNoteBtn.style.display = 'none';
     noteModal.classList.add('open');
     setTimeout(() => noteText.focus(), 50);
   }
 
-  function openEditModal(note) {
+  // Insert a row right below parentNote ("zurri!") and create a linked child note on the same date
+  let pendingNewChildId = null;
+  let pendingParentId = null;
+
+  function addChildNote(parentNote) {
+    const insertRow = parentNote.row + 1;
+    // Shift every note on or below insertRow down by 1 row
+    notes.forEach((n) => {
+      if (n.row >= insertRow) {
+        n.row += 1;
+        n.priority = rowToPriority(n.row);
+      }
+    });
+    ROW_COUNT = Math.max(ROW_COUNT + 1, notes.reduce((mx, n) => Math.max(mx, n.row), 0) + 1);
+    buildRows();
+
+    // Ensure parent belongs to a group
+    if (!parentNote.groupId) parentNote.groupId = makeId('g_');
+
+    const child = {
+      id: makeId('n_'),
+      text: '',
+      date: parentNote.date,
+      span: 1,
+      row: insertRow,
+      priority: rowToPriority(insertRow),
+      color: parentNote.color,
+      groupId: parentNote.groupId,
+      done: false
+    };
+    notes.push(child);
+    pendingNewChildId = child.id;
+    pendingParentId = parentNote.id;
+    render();
+    openEditModal(child, true, parentNote);
+  }
+
+  function openEditModal(note, isNewChild = false, parentNote = null) {
     editingId = note.id;
-    modalTitle.textContent = '付箋を編集';
+    modalTitle.textContent = isNewChild ? '子付箋を追加' : '付箋を編集';
     noteText.value = note.text;
+    noteMemo.value = note.memo || '';
     noteDate.value = note.date;
-    notePriority.value = String(note.priority);
-    priorityReadout.textContent = priorityLabel(note.priority);
+    noteSpan.value = String(getNoteSpan(note));
+    noteRow.value = String(clamp(note.row, 0, ROW_COUNT - 1));
     setColorSelection(note.color);
-    deleteNoteBtn.style.display = 'inline-flex';
+    if (isNewChild && parentNote) {
+      // Child creation screen: hide irrelevant edit-only controls and show a clear separate delete button for the tapped parent note
+      doneToggleWrap.style.display = 'none';
+      noteDone.checked = false;
+      deleteNoteBtn.style.display = 'none';
+      colorGroupNote.style.display = 'none';
+      groupInfoBar.style.display = 'none';
+      const labelTitle = (parentNote.text || '').replace(/\n/g, ' ').trim();
+      const shortTitle = labelTitle.length > 16 ? labelTitle.slice(0, 16) + '…' : labelTitle;
+      parentActionLabel.textContent = `タップした付箋：「${shortTitle || '無題'}」`;
+      deleteParentBtn.textContent = '🗑 タップした付箋を削除する';
+      parentActionZone.style.display = 'flex';
+    } else {
+      doneToggleWrap.style.display = 'flex';
+      noteDone.checked = Boolean(note.done);
+      deleteNoteBtn.style.display = 'inline-flex';
+      parentActionZone.style.display = 'none';
+      if (note.groupId) {
+        colorGroupNote.style.display = 'inline';
+        groupInfoBar.style.display = 'flex';
+        groupInfoText.textContent = `🔗 グループ（${getGroupMembers(note.groupId).length}枚）`;
+      } else {
+        colorGroupNote.style.display = 'none';
+        groupInfoBar.style.display = 'none';
+      }
+    }
     noteModal.classList.add('open');
     setTimeout(() => noteText.focus(), 50);
   }
 
   function closeModal() {
     noteModal.classList.remove('open');
+    if (pendingNewChildId) {
+      const idx = notes.findIndex((n) => n.id === pendingNewChildId);
+      if (idx !== -1) {
+        const removedRow = notes[idx].row;
+        notes.splice(idx, 1);
+        notes.forEach((n) => {
+          if (n.row > removedRow) {
+            n.row -= 1;
+            n.priority = rowToPriority(n.row);
+          }
+        });
+        cleanupSingletonGroups();
+        render();
+      }
+      pendingNewChildId = null;
+      pendingParentId = null;
+    }
   }
 
   // Events
   prevPeriodBtn.addEventListener('click', () => stepPeriod(-1));
   nextPeriodBtn.addEventListener('click', () => stepPeriod(1));
-  todayBtn.addEventListener('click', () => {
-    setPeriodToToday();
-    render();
-  });
+  undoBtn.addEventListener('click', performUndo);
+  todayBtn.addEventListener('click', () => { setPeriodToToday(); render(); });
   addNoteBtn.addEventListener('click', () => openCreateModal());
 
-  // Double-click blank canvas to paste sticky note at exact date & importance
-  canvasArea.addEventListener('dblclick', (ev) => {
-    if (ev.target.closest('.note')) return;
+  // Prevent iPadOS long-press selection / callout menu on the board
+  canvasArea.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
+  // Double-tap on an empty cell creates a note (prevents accidental taps while scrolling/touching)
+  let cellTapStart = null;
+  let lastEmptyTap = null;
+  canvasArea.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    if (ev.target.closest('.note') || pinchActive) { cellTapStart = null; return; }
+    cellTapStart = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, time: Date.now() };
+  });
+
+  canvasArea.addEventListener('pointerup', (ev) => {
+    if (!cellTapStart || cellTapStart.id !== ev.pointerId) return;
+    const start = cellTapStart;
+    cellTapStart = null;
+    if (pinchActive || ev.target.closest('.note')) return;
+    if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 8 || Date.now() - start.time > 350) return;
+
     const days = getPeriodDays();
     const rect = canvasArea.getBoundingClientRect();
+    const rowH = rect.height / ROW_COUNT;
     const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
-    const relY = clamp(ev.clientY - rect.top, 0, rect.height);
-    const colIdx = clamp(Math.floor((relX / rect.width) * days.length), 0, days.length - 1);
-    const usableH = rect.height * 0.84;
-    const normY = clamp((relY - rect.height * 0.08) / usableH, 0, 1);
-    const priority = Math.round((1 - normY) * 100);
-    openCreateModal(days[colIdx].iso, priority);
-  });
+    const relY = clamp(ev.clientY - rect.top, 0, rect.height - 1);
+    const colIdx = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
+    const row = clamp(Math.floor(relY / rowH), 0, ROW_COUNT - 1);
 
-  // Modal events
-  closeModalBtn.addEventListener('click', closeModal);
-  cancelModalBtn.addEventListener('click', closeModal);
-  noteModal.addEventListener('click', (ev) => {
-    if (ev.target === noteModal) closeModal();
-  });
-  document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') {
-      closeModal();
-      menuPop.classList.remove('open');
+    const now = Date.now();
+    if (
+      lastEmptyTap &&
+      lastEmptyTap.colIdx === colIdx &&
+      lastEmptyTap.row === row &&
+      now - lastEmptyTap.time < 420
+    ) {
+      lastEmptyTap = null;
+      openCreateModal(days[colIdx].iso, row);
+    } else {
+      lastEmptyTap = { colIdx, row, time: now };
     }
   });
+  canvasArea.addEventListener('pointercancel', () => { cellTapStart = null; });
 
-  notePriority.addEventListener('input', () => {
-    priorityReadout.textContent = priorityLabel(Number(notePriority.value));
+  closeModalBtn.addEventListener('click', closeModal);
+  cancelModalBtn.addEventListener('click', closeModal);
+  noteModal.addEventListener('click', (ev) => { if (ev.target === noteModal) closeModal(); });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { closeModal(); menuPop.classList.remove('open'); }
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
+      if (noteModal.classList.contains('open')) return;
+      ev.preventDefault();
+      performUndo();
+    }
   });
 
   colorPicker.addEventListener('click', (ev) => {
     const btn = ev.target.closest('.swatch-btn');
-    if (!btn) return;
-    setColorSelection(btn.dataset.color);
+    if (btn) setColorSelection(btn.dataset.color);
+  });
+
+  ungroupBtn.addEventListener('click', () => {
+    if (!editingId) return;
+    const target = notes.find((n) => n.id === editingId);
+    if (!target || !target.groupId) return;
+    pushHistory();
+    const oldGid = target.groupId;
+    target.groupId = null;
+    cleanupSingletonGroups();
+    if (getGroupMembers(oldGid).length >= 2) sortGroupByDate(oldGid);
+    saveNotes();
+    colorGroupNote.style.display = 'none';
+    groupInfoBar.style.display = 'none';
+    render();
+    showToast('グループから外しました');
   });
 
   noteForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const text = noteText.value.trim();
+    const memo = noteMemo.value.trim();
     const date = noteDate.value;
-    const priority = clamp(Number(notePriority.value), 0, 100);
+    const span = clamp(Math.round(Number(noteSpan.value) || 1), 1, MAX_SPAN);
+    const requestedRow = clamp(Number(noteRow.value), 0, ROW_COUNT - 1);
     if (!text || !date) return;
+
+    const assignedRow = findNearestFreeRowForRange(date, span, requestedRow, editingId);
+    if (assignedRow === null) {
+      showToast('その期間はすべての行がうまっています');
+      return;
+    }
 
     if (editingId) {
       const target = notes.find((n) => n.id === editingId);
       if (target) {
+        if (pendingNewChildId && editingId === pendingNewChildId) {
+          // Record pre-child state cleanly (without the temporary empty child)
+          const preSnap = notes.filter((n) => n.id !== pendingNewChildId).map((n) => ({ ...n }));
+          const childRow = target.row;
+          preSnap.forEach((n) => { if (n.row > childRow) { n.row -= 1; n.priority = rowToPriority(n.row); } });
+          historyStack.push(preSnap);
+          if (historyStack.length > MAX_HISTORY) historyStack.shift();
+          updateUndoButton();
+        } else {
+          pushHistory();
+        }
         target.text = text;
+        target.memo = memo;
         target.date = date;
-        target.priority = priority;
-        target.color = selectedColor;
+        selectedNoteId = target.id;
+        target.span = span;
+        target.row = assignedRow;
+        target.priority = rowToPriority(assignedRow);
+        target.done = noteDone.checked;
+        if (target.groupId) {
+          notes.forEach((n) => { if (n.groupId === target.groupId) n.color = selectedColor; });
+          sortGroupByDate(target.groupId);
+        } else {
+          target.color = selectedColor;
+        }
       }
-      showToast('付箋を更新しました');
+      showToast(assignedRow !== requestedRow ? '空き行にずらして更新しました' : '付箋を更新しました');
     } else {
+      pushHistory();
+      const newId = makeId('n_');
+      selectedNoteId = newId;
       notes.push({
-        id: makeId(),
-        text,
-        date,
-        priority,
+        id: newId,
+        text, memo, date, span,
+        row: assignedRow,
+        priority: rowToPriority(assignedRow),
         color: selectedColor,
+        groupId: null,
         done: false
       });
-      showToast('付箋を貼りました');
+      showToast(assignedRow !== requestedRow ? '空き行にずらして貼りました' : '付箋を貼りました');
     }
 
-    // Jump to the period of the saved note if outside current view
     const [ny, nm, nd] = date.split('-').map(Number);
-    if (ny && nm && nd) {
-      viewYear = ny;
-      viewMonth = nm - 1;
-      viewHalf = nd <= 15 ? 1 : 2;
-    }
+    if (ny && nm && nd) { viewYear = ny; viewMonth = nm - 1; viewHalf = nd <= 15 ? 1 : 2; }
 
+    pendingNewChildId = null;
+    pendingParentId = null;
     saveNotes();
     closeModal();
     render();
   });
 
-  deleteNoteBtn.addEventListener('click', () => {
-    if (!editingId) return;
-    const idx = notes.findIndex((n) => n.id === editingId);
-    if (idx === -1) return;
-    lastDeletedSnapshot = { note: notes[idx], index: idx };
-    notes.splice(idx, 1);
+  deleteParentBtn.addEventListener('click', () => {
+    if (!pendingParentId) return;
+    const pid = pendingParentId;
+    const cid = pendingNewChildId;
+    // Take clean snapshot BEFORE the temporary child was inserted
+    const cleanSnapshot = notes
+      .filter((n) => n.id !== cid)
+      .map((n) => ({ ...n }));
+    const removedChildRow = cid ? (notes.find((n) => n.id === cid) || {}).row : null;
+    if (typeof removedChildRow === 'number') {
+      cleanSnapshot.forEach((n) => {
+        if (n.row > removedChildRow) {
+          n.row -= 1;
+          n.priority = rowToPriority(n.row);
+        }
+      });
+    }
+    historyStack.push(cleanSnapshot.map((n) => ({ ...n })));
+    if (historyStack.length > MAX_HISTORY) historyStack.shift();
+    updateUndoButton();
+    lastDeletedSnapshot = { notes: cleanSnapshot };
+
+    // Remove both the temporary child and the tapped parent
+    const parentInList = cleanSnapshot.find((n) => n.id === pid);
+    const parentRow = parentInList ? parentInList.row : null;
+    const parentTitle = parentInList ? parentInList.text.replace(/\n/g, ' ').trim() : '';
+    notes = cleanSnapshot.filter((n) => n.id !== pid);
+    collapseRowIfEmpty(parentRow);
+    pendingNewChildId = null;
+    pendingParentId = null;
+    cleanupSingletonGroups();
     saveNotes();
-    closeModal();
+    noteModal.classList.remove('open');
     render();
-    showToast('付箋を削除しました', '元に戻す', () => {
+    showToast(parentTitle ? `「${parentTitle.slice(0, 12)}」を削除しました` : '付箋を削除しました', '元に戻す', () => {
       if (lastDeletedSnapshot) {
-        notes.splice(lastDeletedSnapshot.index, 0, lastDeletedSnapshot.note);
+        notes = lastDeletedSnapshot.notes;
         lastDeletedSnapshot = null;
+        ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1);
+        buildRows();
         saveNotes();
         render();
       }
     });
   });
 
-  // Color filters
+  deleteNoteBtn.addEventListener('click', () => {
+    if (!editingId) return;
+    const idx = notes.findIndex((n) => n.id === editingId);
+    if (idx === -1) return;
+    pushHistory();
+    lastDeletedSnapshot = { notes: notes.map((n) => ({ ...n })) };
+    const removedRow = notes[idx].row;
+    notes.splice(idx, 1);
+    collapseRowIfEmpty(removedRow);
+    cleanupSingletonGroups();
+    saveNotes();
+    closeModal();
+    render();
+    showToast('付箋を削除しました', '元に戻す', () => {
+      if (lastDeletedSnapshot) { notes = lastDeletedSnapshot.notes; lastDeletedSnapshot = null; ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1); buildRows(); saveNotes(); render(); }
+    });
+  });
+
   filterGroup.addEventListener('click', (ev) => {
     const btn = ev.target.closest('.color-dot-btn');
     if (!btn) return;
     activeFilter = btn.dataset.filter;
-    filterGroup.querySelectorAll('.color-dot-btn').forEach((b) => {
-      b.classList.toggle('active', b === btn);
-    });
+    filterGroup.querySelectorAll('.color-dot-btn').forEach((b) => b.classList.toggle('active', b === btn));
     render();
   });
 
-  // Menu dropdown
-  menuBtn.addEventListener('click', (ev) => {
-    ev.stopPropagation();
-    menuPop.classList.toggle('open');
-  });
-  document.addEventListener('click', (ev) => {
-    if (!ev.target.closest('.menu-wrap')) {
-      menuPop.classList.remove('open');
-    }
-  });
+  menuBtn.addEventListener('click', (ev) => { ev.stopPropagation(); menuPop.classList.toggle('open'); });
+  document.addEventListener('click', (ev) => { if (!ev.target.closest('.menu-wrap')) menuPop.classList.remove('open'); });
 
-  toggleDoneBtn.addEventListener('click', () => {
-    hideDone = !hideDone;
-    saveNotes();
-    menuPop.classList.remove('open');
-    render();
-  });
+  toggleDoneBtn.addEventListener('click', () => { hideDone = !hideDone; saveNotes(); menuPop.classList.remove('open'); render(); });
 
   clearPeriodBtn.addEventListener('click', () => {
     menuPop.classList.remove('open');
     const days = getPeriodDays();
-    const dateSet = new Set(days.map((d) => d.iso));
-    const removed = notes.filter((n) => dateSet.has(n.date));
-    if (removed.length === 0) {
-      showToast('この半月には付箋がありません');
-      return;
-    }
-    const backup = [...notes];
-    notes = notes.filter((n) => !dateSet.has(n.date));
+    const pStart = days[0].iso;
+    const pEnd = days[days.length - 1].iso;
+    const removed = notes.filter((n) => rangesOverlap(n.date, getNoteEnd(n), pStart, pEnd));
+    if (removed.length === 0) { showToast('この半月には付箋がありません'); return; }
+    pushHistory();
+    const backup = notes.map((n) => ({ ...n }));
+    notes = notes.filter((n) => !rangesOverlap(n.date, getNoteEnd(n), pStart, pEnd));
+    cleanupSingletonGroups();
     saveNotes();
     render();
-    showToast(`${removed.length}枚を削除しました`, '元に戻す', () => {
-      notes = backup;
-      saveNotes();
-      render();
-    });
+    showToast(`${removed.length}枚を削除しました`, '元に戻す', () => { notes = backup; saveNotes(); render(); });
   });
 
   exportBtn.addEventListener('click', () => {
     menuPop.classList.remove('open');
-    const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), notes }, null, 2);
+    const payload = JSON.stringify({ version: 5, exportedAt: new Date().toISOString(), notes, blockedDates: Array.from(blockedDates), epics }, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `petaboard-${getTodayISO()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = `petaboard-${getTodayISO()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('バックアップを保存しました');
   });
 
-  importBtn.addEventListener('click', () => {
-    menuPop.classList.remove('open');
-    importFileInput.click();
-  });
-
+  importBtn.addEventListener('click', () => { menuPop.classList.remove('open'); importFileInput.click(); });
   importFileInput.addEventListener('change', (ev) => {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
@@ -1578,14 +3100,11 @@
         const parsed = JSON.parse(String(reader.result));
         if (!Array.isArray(parsed.notes)) throw new Error('invalid');
         const valid = parsed.notes.filter((n) => n && typeof n.text === 'string' && typeof n.date === 'string');
-        notes = valid.map((n) => ({
-          id: n.id || makeId(),
-          text: n.text,
-          date: n.date,
-          priority: clamp(Number(n.priority) || 50, 0, 100),
-          color: COLORS.includes(n.color) ? n.color : 'yellow',
-          done: Boolean(n.done)
-        }));
+        pushHistory();
+        notes = normalizeNotes(valid);
+        if (Array.isArray(parsed.blockedDates)) blockedDates = new Set(parsed.blockedDates.filter((x) => typeof x === 'string'));
+        if (Array.isArray(parsed.epics)) epics = parsed.epics.filter((e) => e && typeof e.title === 'string').map((e) => ({ id: e.id || makeId('e_'), title: e.title, memo: String(e.memo || ''), groupIds: Array.isArray(e.groupIds) ? e.groupIds : [], noteIds: Array.isArray(e.noteIds) ? e.noteIds : [] }));
+        cleanupSingletonGroups();
         saveNotes();
         render();
         showToast(`${notes.length}枚の付箋を読み込みました`);
@@ -1598,18 +3117,337 @@
     reader.readAsText(file);
   });
 
-  // Init
-  setPeriodToToday();
-  if (!loadNotes()) {
-    seedSampleNotes();
+  function buildEpicDetailCard(parentEpic) {
+    const eCard = document.createElement('div');
+    eCard.className = 'detail-card epic-card';
+    const eHead = document.createElement('div');
+    eHead.className = 'detail-card-head';
+    const eRole = document.createElement('span');
+    eRole.className = 'detail-role';
+    eRole.textContent = '大親タスク';
+    const totalCount = (parentEpic.groupIds || []).length + (parentEpic.noteIds || []).length;
+    const eMeta = document.createElement('span');
+    eMeta.className = 'detail-date';
+    eMeta.textContent = `${totalCount}件`;
+    eHead.appendChild(eRole);
+    eHead.appendChild(eMeta);
+    const eTitle = document.createElement('div');
+    eTitle.className = 'detail-title';
+    eTitle.textContent = parentEpic.title;
+    const eMemo = document.createElement('div');
+    eMemo.className = parentEpic.memo.trim() ? 'detail-memo' : 'detail-memo muted';
+    eMemo.textContent = parentEpic.memo.trim() || 'メモはまだありません';
+    const eEdit = document.createElement('button');
+    eEdit.type = 'button';
+    eEdit.className = 'detail-edit-btn';
+    eEdit.textContent = '大親を編集';
+    eEdit.addEventListener('click', () => openEpicModal(parentEpic));
+    eCard.appendChild(eHead);
+    eCard.appendChild(eTitle);
+    eCard.appendChild(eMemo);
+    eCard.appendChild(eEdit);
+    return eCard;
   }
-  render();
+
+  function getAllGroupsSummary() {
+    const map = new Map();
+    notes.forEach((n) => {
+      if (!n.groupId) return;
+      if (!map.has(n.groupId)) map.set(n.groupId, []);
+      map.get(n.groupId).push(n);
+    });
+    const out = [];
+    map.forEach((members, gid) => {
+      if (members.length < 2) return;
+      const sorted = [...members].sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
+      const start = members.reduce((min, m) => (m.date < min ? m.date : min), members[0].date);
+      const end = members.reduce((max, m) => (getNoteEnd(m) > max ? getNoteEnd(m) : max), getNoteEnd(members[0]));
+      out.push({
+        groupId: gid,
+        title: (sorted[0].text || '無題グループ').replace(/\n/g, ' ').trim(),
+        color: sorted[0].color || 'yellow',
+        count: members.length,
+        start, end
+      });
+    });
+    return out.sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  function renderEpicsLane(days) {
+    epicsLane.innerHTML = '';
+    const pStart = days[0].iso;
+    const pEnd = days[days.length - 1].iso;
+    const visibleBars = [];
+
+    epics.forEach((epic) => {
+      const members = notes.filter((n) => (n.groupId && (epic.groupIds || []).includes(n.groupId)) || (epic.noteIds || []).includes(n.id));
+      if (members.length === 0) return;
+      const eStart = members.reduce((min, m) => (m.date < min ? m.date : min), members[0].date);
+      const eEnd = members.reduce((max, m) => (getNoteEnd(m) > max ? getNoteEnd(m) : max), getNoteEnd(members[0]));
+      if (!rangesOverlap(eStart, eEnd, pStart, pEnd)) return;
+      const visStart = eStart < pStart ? pStart : eStart;
+      const visEnd = eEnd > pEnd ? pEnd : eEnd;
+      visibleBars.push({
+        epic,
+        startIdx: diffDays(pStart, visStart),
+        visSpan: diffDays(visStart, visEnd) + 1,
+        contLeft: eStart < pStart,
+        contRight: eEnd > pEnd
+      });
+    });
+
+    if (visibleBars.length === 0) {
+      epicsLane.classList.remove('has-epics');
+      epicsCorner.classList.remove('has-epics');
+      epicsLane.style.height = '0px';
+      return;
+    }
+
+    epicsLane.classList.add('has-epics');
+    epicsCorner.classList.add('has-epics');
+
+    const lanes = [];
+    visibleBars.sort((a, b) => a.startIdx - b.startIdx);
+    visibleBars.forEach((bar) => {
+      const endIdx = bar.startIdx + bar.visSpan - 1;
+      let row = lanes.findIndex((lastEnd) => lastEnd < bar.startIdx);
+      if (row === -1) { row = lanes.length; lanes.push(endIdx); }
+      else { lanes[row] = endIdx; }
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `epic-bar${bar.contLeft ? ' cont-left' : ''}${bar.contRight ? ' cont-right' : ''}`;
+      el.style.left = `calc(${bar.startIdx} * var(--col-w) + 3px)`;
+      el.style.width = `calc(${bar.visSpan} * var(--col-w) - 6px)`;
+      el.style.top = `${4 + row * 30}px`;
+      const cnt = (bar.epic.groupIds || []).length + (bar.epic.noteIds || []).length;
+      el.textContent = `■ ${bar.epic.title}（${cnt}件）`;
+      el.title = 'タップして大親タスクを編集';
+      el.addEventListener('click', () => openEpicModal(bar.epic));
+      epicsLane.appendChild(el);
+    });
+    epicsLane.style.height = `${8 + lanes.length * 30}px`;
+  }
+
+  function openEpicModal(epic = null) {
+    const groups = getAllGroupsSummary();
+    const standaloneNotes = notes.filter((n) => !n.groupId).sort((a, b) => a.date.localeCompare(b.date));
+    if (!epic && groups.length === 0 && standaloneNotes.length === 0) {
+      showToast('先に付箋を作ってください');
+      return;
+    }
+    editingEpicId = epic ? epic.id : null;
+    epicModalTitle.textContent = epic ? '大親タスクを編集' : '大親タスクを作成';
+    epicTitle.value = epic ? epic.title : '';
+    epicMemo.value = epic ? (epic.memo || '') : '';
+    deleteEpicBtn.style.display = epic ? 'inline-flex' : 'none';
+
+    const selectedGroups = new Set(epic ? (epic.groupIds || []) : []);
+    const selectedNotes = new Set(epic ? (epic.noteIds || []) : []);
+    epicGroupList.innerHTML = '';
+
+    const appendItem = (type, id, color, title, metaText, checked) => {
+      const label = document.createElement('label');
+      label.className = 'epic-group-item';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.kind = type;
+      cb.value = id;
+      cb.checked = checked;
+      const dot = document.createElement('span');
+      dot.className = 'epic-group-dot';
+      dot.style.background = COLOR_LINE_VAR[color] || '#78716c';
+      const text = document.createElement('span');
+      text.textContent = title.slice(0, 16);
+      const meta = document.createElement('span');
+      meta.className = 'epic-group-meta';
+      meta.textContent = metaText;
+      label.appendChild(cb);
+      label.appendChild(dot);
+      label.appendChild(text);
+      label.appendChild(meta);
+      epicGroupList.appendChild(label);
+    };
+
+    groups.forEach((g) => {
+      appendItem('group', g.groupId, g.color, g.title, `グループ ${g.count}枚 / ${formatShortDate(g.start)}〜`, selectedGroups.has(g.groupId));
+    });
+    standaloneNotes.forEach((n) => {
+      const t = (n.text || '無題').replace(/\n/g, ' ').trim();
+      appendItem('note', n.id, n.color, t, `単体 / ${formatShortDate(n.date)}`, selectedNotes.has(n.id));
+    });
+
+    if (groups.length === 0 && standaloneNotes.length === 0) {
+      epicGroupList.innerHTML = '<div style="font-size:12px;color:var(--ink-muted);padding:6px;">付箋がありません</div>';
+    }
+    epicModal.classList.add('open');
+    setTimeout(() => epicTitle.focus(), 50);
+  }
+
+  function closeEpicModal() {
+    epicModal.classList.remove('open');
+    editingEpicId = null;
+  }
+
+  addEpicBtn.addEventListener('click', () => openEpicModal(null));
+  closeEpicModalBtn.addEventListener('click', closeEpicModal);
+  cancelEpicModalBtn.addEventListener('click', closeEpicModal);
+  epicModal.addEventListener('click', (ev) => { if (ev.target === epicModal) closeEpicModal(); });
+
+  epicForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const title = epicTitle.value.trim();
+    const memo = epicMemo.value.trim();
+    const checked = Array.from(epicGroupList.querySelectorAll('input[type="checkbox"]:checked'));
+    const chosenGroupIds = checked.filter((el) => el.dataset.kind === 'group').map((el) => el.value);
+    const chosenNoteIds = checked.filter((el) => el.dataset.kind === 'note').map((el) => el.value);
+    if (!title) return;
+    if (chosenGroupIds.length === 0 && chosenNoteIds.length === 0) {
+      showToast('まとめるグループ・付箋を1つ以上選んでください');
+      return;
+    }
+
+    if (editingEpicId) {
+      const target = epics.find((e) => e.id === editingEpicId);
+      if (target) {
+        target.title = title;
+        target.memo = memo;
+        target.groupIds = chosenGroupIds;
+        target.noteIds = chosenNoteIds;
+      }
+      showToast('大親タスクを更新しました');
+    } else {
+      epics.push({ id: makeId('e_'), title, memo, groupIds: chosenGroupIds, noteIds: chosenNoteIds });
+      showToast('大親タスクを作成しました');
+    }
+    saveNotes();
+    closeEpicModal();
+    render();
+  });
+
+  deleteEpicBtn.addEventListener('click', () => {
+    if (!editingEpicId) return;
+    epics = epics.filter((e) => e.id !== editingEpicId);
+    saveNotes();
+    closeEpicModal();
+    render();
+    showToast('大親タスクを削除しました（グループは残ります）');
+  });
+
+  // Single-tap on a note adds a child note below ("zurri!"), double-tap opens detail editor
+  let tapTimer = null;
+  let lastTapNoteId = null;
+  let lastTapTime = 0;
+
+  function handleNoteTap(note) {
+    selectedNoteId = note.id;
+    render();
+    const now = Date.now();
+    if (lastTapNoteId === note.id && now - lastTapTime < 320) {
+      clearTimeout(tapTimer);
+      tapTimer = null;
+      lastTapNoteId = null;
+      lastTapTime = 0;
+      openEditModal(note);
+      return;
+    }
+    lastTapNoteId = note.id;
+    lastTapTime = now;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => {
+      tapTimer = null;
+      lastTapNoteId = null;
+      addChildNote(note);
+    }, 320);
+  }
+
+  // Expiration check: unusable from 2027-02-01 00:00 JST onward
+  const EXPIRE_AT = new Date('2027-02-01T00:00:00+09:00').getTime();
+  function isExpired() { return Date.now() >= EXPIRE_AT; }
+  const expiredOverlay = document.getElementById('expiredOverlay');
+  const expiredExportBtn = document.getElementById('expiredExportBtn');
+  if (expiredExportBtn) {
+    expiredExportBtn.addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : { notes: [] };
+        const payload = JSON.stringify({ version: 4, exportedAt: new Date().toISOString(), notes: parsed.notes || [] }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `petaboard-backup.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {}
+    });
+  }
+
   // Register Service Worker for offline PWA use
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
+
+  // Init
+  if (isExpired()) {
+    expiredOverlay.classList.add('active');
+    return;
+  }
+  buildRows();
+  setPeriodToToday();
+  if (!loadNotes()) seedSampleNotes();
+  boardShell.addEventListener('scroll', scheduleCalloutLinks, { passive: true });
+  document.getElementById('detailBar').addEventListener('scroll', scheduleCalloutLinks, { passive: true });
+
+  // Double-tap blank area in the left memo pane to add a child task at the bottom row
+  let detailTapStart = null;
+  let lastDetailBlankTap = null;
+  const detailBarEl = document.getElementById('detailBar');
+  detailBarEl.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+    if (ev.target.closest('.detail-card, .epic-detail-card, button, a, input, textarea, select')) {
+      detailTapStart = null;
+      return;
+    }
+    detailTapStart = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, time: Date.now() };
+  });
+  detailBarEl.addEventListener('pointerup', (ev) => {
+    if (!detailTapStart || detailTapStart.id !== ev.pointerId) return;
+    const start = detailTapStart;
+    detailTapStart = null;
+    if (ev.target.closest('.detail-card, .epic-detail-card, button, a, input, textarea, select')) return;
+    if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 10 || Date.now() - start.time > 350) return;
+
+    const now = Date.now();
+    if (
+      lastDetailBlankTap &&
+      Math.hypot(ev.clientX - lastDetailBlankTap.x, ev.clientY - lastDetailBlankTap.y) < 36 &&
+      now - lastDetailBlankTap.time < 420
+    ) {
+      lastDetailBlankTap = null;
+      const sel = notes.find((n) => n.id === selectedNoteId);
+      if (!sel) return;
+      let anchor = sel;
+      if (sel.groupId) {
+        const members = [...getGroupMembers(sel.groupId)].sort(
+          (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
+        );
+        if (members.length) anchor = members[members.length - 1];
+      }
+      addChildNote(anchor);
+    } else {
+      lastDetailBlankTap = { x: ev.clientX, y: ev.clientY, time: now };
+    }
+  });
+  detailBarEl.addEventListener('pointercancel', () => { detailTapStart = null; });
+  window.addEventListener('resize', scheduleCalloutLinks, { passive: true });
+
+  if (!selectedNoteId && notes.length > 0) selectedNoteId = notes[0].id;
+  applyRowHeight(rowHeight, false);
+  applyColWidth(colWidth, false);
+  updateUndoButton();
+  render();
 })();
 </script>
 </body>
