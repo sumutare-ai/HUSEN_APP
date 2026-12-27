@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petaboard-v14';
+const CACHE_NAME = 'petaboard-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -26,14 +26,30 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+  const req = event.request;
+  const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html') || req.url.endsWith('/index.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(req)
         .then((response) => {
           const copy = response.clone();
-          if (response.ok && event.request.url.startsWith(self.location.origin)) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (response.ok && req.url.startsWith(self.location.origin)) {
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req)
+        .then((response) => {
+          const copy = response.clone();
+          if (response.ok && req.url.startsWith(self.location.origin)) {
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
           return response;
         })

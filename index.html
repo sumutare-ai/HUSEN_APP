@@ -241,7 +241,47 @@
     align-items: center; justify-content: center;
     border-bottom: 1px solid rgba(44, 40, 37, 0.08);
     font-size: 11px; font-weight: 700; color: var(--ink-muted); line-height: 1.15;
+    cursor: grab; touch-action: none; position: relative;
   }
+  .y-row-label:active { cursor: grabbing; }
+  .y-row-label.is-epic-row {
+    font-size: 9px;
+    line-height: 1.15;
+    padding: 2px 3px;
+    text-align: center;
+    word-break: break-all;
+    overflow: hidden;
+  }
+  .y-row-label.is-epic-row span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .y-row-label.is-row-dragging {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    box-shadow: inset 0 0 0 2px var(--accent);
+    z-index: 2;
+  }
+  .y-row-label.row-drop-above::before,
+  .grid-row.row-drop-above::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 3px;
+    background: var(--accent); z-index: 30; pointer-events: none;
+  }
+  .y-row-label.row-drop-below::after,
+  .grid-row.row-drop-below::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+    background: var(--accent); z-index: 30; pointer-events: none;
+  }
+  .row-after-end-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .row-after-end {
+    position: absolute;
+    background: rgba(44, 40, 37, 0.085);
+    border-left: 1px dashed rgba(44, 40, 37, 0.22);
+    pointer-events: none;
+  }
+  .grid-row { position: relative; }
   .y-row-label.high { color: #c94e22; }
   .y-row-label.mid { color: #7a6a52; }
   .y-row-label.low { color: #8c867e; }
@@ -390,6 +430,19 @@
       width 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
       top 0.16s ease;
   }
+  @keyframes nestChargePulse {
+    0% { box-shadow: 0 0 0 2px rgba(224, 109, 59, 0.25); transform: rotate(var(--rot, 0deg)) scale(1); }
+    100% { box-shadow: 0 0 0 6px rgba(224, 109, 59, 0.85); transform: rotate(var(--rot, 0deg)) scale(1.03); }
+  }
+  .note.group-target-charging {
+    z-index: 28;
+    animation: nestChargePulse 1.5s linear forwards;
+  }
+  .note.group-target-ready {
+    z-index: 29;
+    box-shadow: 0 0 0 4px var(--accent), 0 8px 20px rgba(224, 109, 59, 0.35) !important;
+    transform: rotate(var(--rot, 0deg)) scale(1.04) !important;
+  }
   .note.group-target {
     z-index: 30; outline: 3px solid var(--accent); outline-offset: 2px;
     transform: scale(1.03);
@@ -399,7 +452,7 @@
     box-shadow: 0 3px 7px rgba(44, 40, 37, 0.15), 0 0 0 1.5px rgba(44, 40, 37, 0.14);
   }
   .note.child-note {
-    width: max(28px, calc(var(--col-w) * var(--visible-span, 1) - 22px));
+    width: max(28px, calc(var(--col-w) * var(--visible-span, 1) - 10px - var(--child-indent, 12px)));
   }
 
   .note[data-color="yellow"] { background: var(--note-yellow-bg); color: var(--note-yellow-ink); }
@@ -776,6 +829,32 @@
     gap: 4px;
   }
 
+  .detail-left-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .detail-depth-btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 800;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+  .detail-depth-btn:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .detail-depth-btn:disabled { opacity: 0.3; cursor: default; }
   .detail-drag-handle {
     display: inline-flex;
     align-items: center;
@@ -802,6 +881,12 @@
     opacity: 0.96;
     transition: box-shadow 0.12s ease;
     touch-action: none;
+  }
+  .detail-card.is-subtree-follower {
+    position: relative;
+    z-index: 25;
+    box-shadow: 0 6px 16px rgba(44, 40, 37, 0.16), 0 0 0 1.5px var(--accent) !important;
+    opacity: 0.92;
   }
   .detail-card.is-shifting {
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
@@ -979,6 +1064,102 @@
   .epic-group-dot { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
   .epic-group-meta { margin-left: auto; font-size: 11px; color: var(--ink-muted); font-weight: 600; white-space: nowrap; }
 
+  .btn-link { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+  .btn-link:hover { background: var(--bg); }
+  .btn-link.active {
+    background: #0f766e;
+    border-color: #115e59;
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+  }
+  .note.link-pick-first {
+    box-shadow: 0 0 0 4px #0f766e, 0 8px 20px rgba(15, 118, 110, 0.35) !important;
+    transform: rotate(var(--rot, 0deg)) scale(1.04) !important;
+    z-index: 30;
+  }
+  .custom-links-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 80;
+  }
+  @page { size: landscape; margin: 8mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    .toolbar, .subbar, .modal-backdrop, .toast, .menu-pop, .link-menu-pop, .empty-hint, .detail-bar, .callout-links-svg { display: none !important; }
+    .app, .workspace { display: block !important; height: auto !important; overflow: visible !important; }
+    .board-shell { overflow: visible !important; height: auto !important; border: none !important; }
+    .custom-links-svg { z-index: 80 !important; }
+  }
+  .custom-link-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 18;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+  .custom-link-line {
+    fill: none;
+    stroke: #0f766e;
+    stroke-width: 2.6;
+    stroke-dasharray: 6 5;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .custom-link-line.selected {
+    stroke: #dc2626;
+    stroke-width: 3.4;
+  }
+  .custom-link-dot {
+    fill: #0f766e;
+    pointer-events: none;
+  }
+  .custom-link-dot.selected {
+    fill: #dc2626;
+  }
+  .link-menu-pop {
+    position: fixed;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 170px;
+    max-width: 260px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 28px rgba(44, 40, 37, 0.22);
+    z-index: 350;
+  }
+  .link-menu-pop.open { display: flex; }
+  .link-menu-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .link-menu-del-btn {
+    appearance: none;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    background: rgba(220, 38, 38, 0.08);
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .link-menu-del-btn:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
   .btn-epic { background: var(--epic-bg); border-color: var(--epic-border); color: #fff; }
   .btn-epic:hover { background: var(--epic-top); }
 
@@ -1027,7 +1208,10 @@
 
     <div class="toolbar-actions">
       <button class="btn btn-undo" id="undoBtn" title="ひとつ前の状態に戻す" aria-label="元に戻す" disabled>↶<span class="btn-label-hide-sm">戻す</span></button>
-      <button class="btn btn-today" id="todayBtn" title="今日を含む半月に移動">今日</button>
+      <button class="btn btn-today" id="todayBtn" title="今日（左端は2日前）に移動">今日</button>
+      <button class="btn btn-link" id="linkModeBtn" title="2つのタスクを点線で関連付け">
+        <span>🔗</span><span class="btn-label-hide-sm">関連付け</span>
+      </button>
       <button class="btn btn-epic" id="addEpicBtn" title="複数のグループをまとめる大親タスクを作成">
         <span>＋</span><span class="btn-label-hide-sm">大親</span>
       </button>
@@ -1037,12 +1221,15 @@
       <div class="menu-wrap">
         <button class="btn btn-ghost" id="menuBtn" title="メニュー" aria-label="メニュー">⋯</button>
         <div class="menu-pop" id="menuPop">
+          <button class="menu-item" id="exportCsvBtn">📊 CSVで書き出す</button>
+          <button class="menu-item" id="exportPdfBtn">🖨 PDF出力 / 印刷</button>
+          <div class="menu-sep"></div>
           <button class="menu-item" id="exportBtn">📥 バックアップ保存 (JSON)</button>
           <button class="menu-item" id="importBtn">📤 バックアップ読込 (JSON)</button>
           <div class="menu-sep"></div>
           <button class="menu-item" id="toggleDoneBtn">👁 「済」を非表示にする</button>
           <div class="menu-sep"></div>
-          <button class="menu-item danger" id="clearPeriodBtn">🗑 この半月の付箋を削除</button>
+          <button class="menu-item danger" id="clearPeriodBtn">🗑 この期間の付箋を削除</button>
         </div>
       </div>
     </div>
@@ -1084,8 +1271,7 @@
     <main class="board-shell" id="boardShell">
     <div class="board-layout" id="boardLayout">
       <div class="corner-cell">
-        <span>重要</span>
-        <span>↑</span>
+        <span>行</span>
       </div>
       <div class="date-header" id="dateHeader"></div>
       <div class="epics-corner" id="epicsCorner">大親</div>
@@ -1094,16 +1280,17 @@
       <section class="canvas-area" id="canvasArea" aria-label="付箋ボード">
         <div class="grid-cols" id="gridCols"></div>
         <div class="grid-rows" id="gridRows"></div>
+        <div class="row-after-end-layer" id="rowAfterEndLayer" aria-hidden="true"></div>
         <div class="group-boxes-layer" id="groupBoxesLayer" aria-hidden="true"></div>
         <svg class="group-links-svg" id="groupLinksSvg" aria-hidden="true"></svg>
         <div class="drop-cell" id="dropCell">
           <div class="drop-badge" id="dropBadge"></div>
         </div>
         <div id="notesLayer"></div>
+        <svg class="custom-links-svg" id="customLinksSvg" aria-label="タスクの関連付け線"></svg>
         <div class="empty-hint" id="emptyHint" style="display: none;">
-          <div class="empty-hint-box">
-            この半月にはまだ付箋がありません。<br>
-            「＋ 付箋を貼る」か、空のセルをダブルタップして貼ってみよう。
+          <div class="empty-hint-box" style="padding: 8px 14px; font-size: 12px; white-space: nowrap;">
+            まだ付箋がありません。「＋ 付箋を貼る」か空セルをダブルタップして追加できます。
           </div>
         </div>
       </section>
@@ -1143,7 +1330,7 @@
         </div>
 
         <div class="field">
-          <label for="noteRow">重要度（縦軸：1行に1枚）</label>
+          <label for="noteRow">行（縦軸：1行に1枚）</label>
           <select id="noteRow" required></select>
         </div>
 
@@ -1238,6 +1425,10 @@
   <button class="toast-action" id="toastAction" style="display: none;"></button>
 </div>
 
+<div class="link-menu-pop" id="linkMenuPop" role="menu" aria-label="関連付け線のメニュー">
+  <div class="link-menu-title" id="linkMenuTitle">関連付け</div>
+  <button type="button" class="link-menu-del-btn" id="linkMenuDeleteBtn">🗑 この線を削除</button>
+</div>
 <script>
 (() => {
   'use strict';
@@ -1248,8 +1439,9 @@
   const COLOR_LINE_VAR = {
     yellow: '#c9b024', pink: '#d46d83', mint: '#48a876', blue: '#4c95cf', lavender: '#8a5fd4'
   };
-  const BASE_ROW_COUNT = 10;
-  let ROW_COUNT = BASE_ROW_COUNT;
+  const BASE_ROW_COUNT = 1;
+  const VISIBLE_DAYS = 31;
+  let ROW_COUNT = 1;
   const MIN_COL_W = 56;
   const MAX_COL_W = 190;
   const DEFAULT_COL_W = 76;
@@ -1260,9 +1452,13 @@
 
   // State
   let notes = [];
+  let links = [];
+  let linkMode = false;
+  let linkFirstId = null;
+  let activeLinkMenuId = null;
   let epics = [];
   let editingEpicId = null;
-  let viewYear, viewMonth, viewHalf;
+  let viewStartISO = '';
   let activeFilter = 'all';
   let hideDone = false;
   let blockedDates = new Set();
@@ -1283,6 +1479,11 @@
   const nextPeriodBtn = document.getElementById('nextPeriodBtn');
   const undoBtn = document.getElementById('undoBtn');
   const todayBtn = document.getElementById('todayBtn');
+  const linkModeBtn = document.getElementById('linkModeBtn');
+  const customLinksSvg = document.getElementById('customLinksSvg');
+  const linkMenuPop = document.getElementById('linkMenuPop');
+  const linkMenuTitle = document.getElementById('linkMenuTitle');
+  const linkMenuDeleteBtn = document.getElementById('linkMenuDeleteBtn');
   const addEpicBtn = document.getElementById('addEpicBtn');
   const addNoteBtn = document.getElementById('addNoteBtn');
   const epicsCorner = document.getElementById('epicsCorner');
@@ -1298,6 +1499,8 @@
   const deleteEpicBtn = document.getElementById('deleteEpicBtn');
   const menuBtn = document.getElementById('menuBtn');
   const menuPop = document.getElementById('menuPop');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const exportPdfBtn = document.getElementById('exportPdfBtn');
   const exportBtn = document.getElementById('exportBtn');
   const importBtn = document.getElementById('importBtn');
   const importFileInput = document.getElementById('importFileInput');
@@ -1381,26 +1584,28 @@
   }
   function getDaysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
   function getPeriodDays() {
-    const start = viewHalf === 1 ? 1 : 16;
-    const end = viewHalf === 1 ? 15 : getDaysInMonth(viewYear, viewMonth);
+    const base = viewStartISO || addDays(getTodayISO(), -2);
     const days = [];
-    for (let d = start; d <= end; d++) {
-      const dt = new Date(viewYear, viewMonth, d);
-      days.push({ day: d, dow: dt.getDay(), iso: toISO(viewYear, viewMonth, d) });
+    for (let i = 0; i < VISIBLE_DAYS; i++) {
+      const iso = addDays(base, i);
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      days.push({ year: y, month: m, day: d, dow: dt.getDay(), iso });
     }
     return days;
   }
   function getRowInfo(r) {
-    const rank = ROW_COUNT - r;
-    if (r < 3) return { zone: 'high', label: '高', sub: `${rank}`, text: `高（${rank}行目 / 最優先）` };
-    if (r < 7) return { zone: 'mid', label: '中', sub: `${rank}`, text: `中（${rank}）` };
-    return { zone: 'low', label: '低', sub: `${rank}`, text: `低（${rank}）` };
+    return { zone: '', label: `${r + 1}`, sub: '', text: `${r + 1}行目` };
   }
   function priorityToRow(priority) {
     const p = clamp(Number(priority) || 50, 0, 100);
+    if (ROW_COUNT <= 1) return 0;
     return clamp(Math.round(((100 - p) / 100) * (ROW_COUNT - 1)), 0, ROW_COUNT - 1);
   }
-  function rowToPriority(r) { return Math.round(((ROW_COUNT - 1 - r) / (ROW_COUNT - 1)) * 100); }
+  function rowToPriority(r) {
+    if (ROW_COUNT <= 1) return 50;
+    return Math.round(((ROW_COUNT - 1 - r) / (ROW_COUNT - 1)) * 100);
+  }
   function hashRotation(n) {
     if (getNoteSpan(n) > 1) return 0; // Multi-day notes stay straight like clean bars
     let h = 0;
@@ -1459,6 +1664,7 @@
     zoomReadout.textContent = `↔${colWidth}`;
     if (persist) saveNotes();
     drawGroupLinks();
+    renderCustomLinks(getPeriodDays());
     scheduleCalloutLinks();
   }
 
@@ -1488,7 +1694,7 @@
       }
     });
     const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, n.row), -1);
-    ROW_COUNT = Math.max(BASE_ROW_COUNT, maxUsedRow + 1);
+    ROW_COUNT = Math.max(1, maxUsedRow + 2);
     buildRows();
   }
 
@@ -1605,7 +1811,11 @@
 
   function normalizeNotes(list) {
     const placed = [];
-    return list.map((raw) => {
+    const maxInputRow = list.reduce(
+      (mx, raw) => Math.max(mx, typeof raw.row === 'number' ? Math.max(0, Math.round(raw.row)) : 0),
+      0
+    );
+    const out = list.map((raw) => {
       const span = clamp(Math.round(Number(raw.span) || 1), 1, MAX_SPAN);
       const n = {
         id: raw.id || makeId('n_'),
@@ -1616,22 +1826,25 @@
         color: COLORS.includes(raw.color) ? raw.color : 'yellow',
         done: Boolean(raw.done),
         groupId: raw.groupId || null,
+        depth: Number.isFinite(raw.depth) ? clamp(Math.floor(raw.depth), 0, MAX_TASK_DEPTH) : 0,
         row: typeof raw.row === 'number'
-          ? clamp(Math.round(raw.row), 0, ROW_COUNT - 1)
+          ? Math.max(0, Math.round(raw.row))
           : priorityToRow(raw.priority)
       };
       const nEnd = getNoteEnd(n);
       const conflicts = (r) => placed.some((o) => o.row === r && rangesOverlap(n.date, nEnd, o.date, getNoteEnd(o)));
       if (conflicts(n.row)) {
-        for (let offset = 1; offset < ROW_COUNT; offset++) {
-          if (n.row + offset < ROW_COUNT && !conflicts(n.row + offset)) { n.row = n.row + offset; break; }
-          if (n.row - offset >= 0 && !conflicts(n.row - offset)) { n.row = n.row - offset; break; }
-        }
+        let nextR = n.row + 1;
+        while (conflicts(nextR)) nextR += 1;
+        n.row = nextR;
       }
-      n.priority = rowToPriority(n.row);
       placed.push(n);
       return n;
     });
+    const maxPlacedRow = placed.reduce((mx, n) => Math.max(mx, n.row), maxInputRow);
+    ROW_COUNT = Math.max(1, maxPlacedRow + 2);
+    out.forEach((n) => { n.priority = rowToPriority(n.row); });
+    return out;
   }
 
   // Undo History Helpers
@@ -1663,7 +1876,7 @@
 
   // Storage
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics })); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics, links })); } catch (e) {}
   }
   function loadNotes() {
     try {
@@ -1676,6 +1889,7 @@
           notes = normalizeNotes(data.notes);
           hideDone = Boolean(data.hideDone);
           if (Array.isArray(data.blockedDates)) blockedDates = new Set(data.blockedDates.filter((x) => typeof x === 'string'));
+          if (Array.isArray(data.links)) links = data.links.filter((l) => l && l.fromId && l.toId).map((l) => ({ id: l.id || makeId('l_'), fromId: l.fromId, toId: l.toId }));
           if (Array.isArray(data.epics)) epics = data.epics.filter((e) => e && typeof e.title === 'string').map((e) => ({ id: e.id || makeId('e_'), title: e.title, memo: String(e.memo || ''), groupIds: Array.isArray(e.groupIds) ? e.groupIds : [], noteIds: Array.isArray(e.noteIds) ? e.noteIds : [] }));
           cleanupSingletonGroups();
           const gids = new Set(notes.map((n) => n.groupId).filter(Boolean));
@@ -1688,14 +1902,7 @@
   }
 
   function seedSampleNotes() {
-    const today = new Date();
-    const y = today.getFullYear();
-    const m = today.getMonth();
-    const d = today.getDate();
-    const maxD = getDaysInMonth(y, m);
-    const start = d <= 15 ? 1 : 16;
-    const end = d <= 15 ? 15 : maxD;
-    const pickDay = (offset) => clamp(d + offset, start, end);
+    const todayISO = getTodayISO();
     const sampleGroup = 'g_sample1';
 
     notes = normalizeNotes([
@@ -1703,33 +1910,36 @@
         id: makeId('n_'),
         text: '企画ラフ作成（端を引っ張ると伸びるよ）',
         memo: 'ターゲット層と全体の構成案を3パターンくらい出して整理する。',
-        date: toISO(y, m, pickDay(0)),
-        span: Math.min(2, end - pickDay(0) + 1),
-        row: 1,
+        date: todayISO,
+        span: 3,
+        row: 0,
         color: 'yellow',
         groupId: sampleGroup,
+        depth: 0,
         done: false
       },
       {
         id: makeId('n_'),
         text: '打合せで確認',
         memo: '構成案の方向性とスケジュール感をすり合わせる。',
-        date: toISO(y, m, pickDay(2 <= end - d ? 2 : -1)),
+        date: addDays(todayISO, 1),
         span: 1,
-        row: 2,
+        row: 1,
         color: 'yellow',
         groupId: sampleGroup,
+        depth: 1,
         done: false
       },
       {
         id: makeId('n_'),
         text: '提出物まとめ',
         memo: 'PDF書き出し済み。チェック完了。',
-        date: toISO(y, m, pickDay(0)),
+        date: todayISO,
         span: 1,
-        row: 5,
+        row: 2,
         color: 'pink',
         groupId: null,
+        depth: 0,
         done: true
       }
     ]);
@@ -1754,30 +1964,118 @@
   function hideToast() { toast.classList.remove('show'); }
 
   function setPeriodToToday() {
-    const t = new Date();
-    viewYear = t.getFullYear();
-    viewMonth = t.getMonth();
-    viewHalf = t.getDate() <= 15 ? 1 : 2;
+    viewStartISO = addDays(getTodayISO(), -2);
   }
   function stepPeriod(dir) {
-    if (dir > 0) {
-      if (viewHalf === 1) viewHalf = 2;
-      else { viewHalf = 1; viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } }
-    } else {
-      if (viewHalf === 2) viewHalf = 1;
-      else { viewHalf = 2; viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } }
-    }
+    const base = viewStartISO || addDays(getTodayISO(), -2);
+    viewStartISO = addDays(base, dir > 0 ? 7 : -7);
     render();
   }
 
   function syncRowCount() {
-    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, typeof n.row === 'number' ? n.row : 0), 0);
-    const needed = Math.max(BASE_ROW_COUNT, maxUsedRow + 1);
+    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, typeof n.row === 'number' ? n.row : -1), -1);
+    const needed = Math.max(1, maxUsedRow + 2);
     if (needed !== ROW_COUNT) {
       ROW_COUNT = needed;
       buildRows();
     }
     document.documentElement.style.setProperty('--row-count', String(ROW_COUNT));
+  }
+
+  function getEpicEndISO(epic) {
+    let maxEnd = '';
+    const memberNotes = [];
+    (epic.noteIds || []).forEach((id) => {
+      const n = notes.find((x) => x.id === id);
+      if (n) memberNotes.push(n);
+    });
+    (epic.groupIds || []).forEach((gid) => {
+      getGroupMembers(gid).forEach((m) => memberNotes.push(m));
+    });
+    memberNotes.forEach((n) => {
+      const e = getNoteEnd(n);
+      if (!maxEnd || e > maxEnd) maxEnd = e;
+    });
+    return maxEnd;
+  }
+
+  function renderRowAfterEndGreyOut(days) {
+    const layer = document.getElementById('rowAfterEndLayer');
+    if (!layer) return;
+    layer.innerHTML = '';
+    if (!days || !days.length) return;
+
+    for (let r = 0; r < ROW_COUNT; r++) {
+      const rowNote = notes.find((n) => n.row === r);
+      if (!rowNote) continue;
+
+      const gp = rowNote.groupId ? getGroupParent(rowNote.groupId) : null;
+      const isChild = Boolean(gp && gp.id !== rowNote.id);
+
+      let endISO = '';
+      if (isChild) {
+        endISO = getNoteEnd(gp);
+      } else {
+        const ep = epics.find(
+          (e) =>
+            (rowNote.groupId && (e.groupIds || []).includes(rowNote.groupId)) ||
+            (e.noteIds || []).includes(rowNote.id)
+        );
+        if (ep) {
+          endISO = getEpicEndISO(ep);
+        } else {
+          endISO = getNoteEnd(rowNote);
+        }
+      }
+      if (!endISO) continue;
+
+      const startIdx = days.findIndex((d) => d.iso > endISO);
+      if (startIdx === -1) continue;
+
+      const shade = document.createElement('div');
+      shade.className = 'row-after-end';
+      shade.style.left = `calc(${startIdx} * var(--col-w))`;
+      shade.style.width = `calc(${days.length - startIdx} * var(--col-w))`;
+      shade.style.top = `calc(${r} * var(--row-h))`;
+      shade.style.height = 'var(--row-h)';
+      layer.appendChild(shade);
+    }
+  }
+
+  function refreshYAxisColors() {
+    const labels = yAxis.querySelectorAll('.y-row-label');
+    labels.forEach((lbl) => {
+      const r = Number(lbl.dataset.row);
+      const rowNote = notes.find((n) => n.row === r);
+      lbl.classList.remove('is-epic-row');
+      lbl.style.background = '';
+      lbl.style.color = '';
+      lbl.style.borderBottomColor = '';
+      lbl.innerHTML = `<span>${r + 1}</span>`;
+      if (!rowNote) return;
+
+      const ep = epics.find(
+        (e) =>
+          (rowNote.groupId && (e.groupIds || []).includes(rowNote.groupId)) ||
+          (e.noteIds || []).includes(rowNote.id)
+      );
+      if (ep) {
+        lbl.classList.add('is-epic-row');
+        lbl.style.background = 'var(--epic-bg)';
+        lbl.style.color = 'var(--epic-ink)';
+        lbl.style.borderBottomColor = 'rgba(248, 250, 252, 0.2)';
+        const epTitle = (ep.title || '大親').trim();
+        lbl.title = epTitle;
+        const sp = document.createElement('span');
+        sp.textContent = epTitle;
+        lbl.innerHTML = '';
+        lbl.appendChild(sp);
+      } else {
+        const c = COLORS.includes(rowNote.color) ? rowNote.color : 'yellow';
+        lbl.style.background = `var(--note-${c}-top)`;
+        lbl.style.color = `var(--note-${c}-ink)`;
+      }
+    });
   }
 
   function buildRows() {
@@ -1788,12 +2086,14 @@
     for (let r = 0; r < ROW_COUNT; r++) {
       const info = getRowInfo(r);
       const lbl = document.createElement('div');
-      lbl.className = `y-row-label ${info.zone}`;
-      lbl.innerHTML = `<span>${info.label}</span><small>Lv.${info.sub}</small>`;
+      lbl.className = 'y-row-label';
+      lbl.dataset.row = String(r);
+      lbl.title = '上下にスライドしてこの行を移動';
+      lbl.innerHTML = `<span>${info.label}</span>`;
       yAxis.appendChild(lbl);
 
       const gr = document.createElement('div');
-      gr.className = `grid-row${r === 2 || r === 6 ? ' zone-sep' : ''}`;
+      gr.className = 'grid-row';
       gridRows.appendChild(gr);
 
       const opt = document.createElement('option');
@@ -1803,19 +2103,263 @@
     }
   }
 
+  function getRowDragBundle(fromRow) {
+    const rowNotes = notes.filter((n) => n.row === fromRow);
+    if (!rowNotes.length) return { isGroup: false, rows: [fromRow], notes: [] };
+    // Only bundle all related child tasks when dragging the group's parent (top) row
+    for (const rn of rowNotes) {
+      if (rn.groupId) {
+        const gp = getGroupParent(rn.groupId);
+        if (gp && gp.id === rn.id) {
+          const members = getGroupMembers(rn.groupId).sort((a, b) => a.row - b.row);
+          const uniqueRows = [...new Set(members.map((m) => m.row))].sort((a, b) => a - b);
+          return { isGroup: true, groupId: rn.groupId, rows: uniqueRows, notes: members };
+        }
+      }
+    }
+    return { isGroup: false, rows: [fromRow], notes: rowNotes };
+  }
+
+  function animateNotesFlip(beforeTops) {
+    const noteEls = notesLayer.querySelectorAll('.note[data-id]');
+    const moving = [];
+    noteEls.forEach((el) => {
+      const id = el.dataset.id;
+      if (!beforeTops.has(id)) return;
+      const dy = beforeTops.get(id) - el.getBoundingClientRect().top;
+      if (Math.abs(dy) >= 1) {
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${dy}px) rotate(var(--rot, 0deg))`;
+        moving.push(el);
+      }
+    });
+    if (!moving.length) return;
+    // Force reflow so browser registers the starting offset
+    void notesLayer.offsetHeight;
+    moving.forEach((el) => {
+      el.style.transition = 'transform 0.34s cubic-bezier(0.22, 1.12, 0.36, 1)';
+      el.style.transform = '';
+      setTimeout(() => {
+        el.style.transition = '';
+      }, 380);
+    });
+    setTimeout(() => { scheduleCalloutLinks(); renderCustomLinks(getPeriodDays()); }, 360);
+  }
+
+  function moveSingleRow(fromRow, toRow) {
+    if (fromRow === toRow) return;
+    if (fromRow < 0 || toRow < 0 || fromRow >= ROW_COUNT || toRow >= ROW_COUNT) return;
+    const bundle = getRowDragBundle(fromRow);
+    if (!bundle.notes.length) return;
+
+    // Capture current screen Y positions for smooth FLIP glide
+    const beforeTops = new Map();
+    notesLayer.querySelectorAll('.note[data-id]').forEach((el) => {
+      beforeTops.set(el.dataset.id, el.getBoundingClientRect().top);
+    });
+
+    if (bundle.isGroup) {
+      const movingSet = new Set(bundle.rows);
+      if (movingSet.has(toRow)) return;
+      // Build ordered list of row slots from 0..maxRow
+      const maxRow = Math.max(ROW_COUNT - 1, notes.reduce((mx, n) => Math.max(mx, n.row), 0));
+      const allRowSlots = [];
+      for (let r = 0; r <= maxRow; r++) allRowSlots.push(r);
+
+      const restRows = allRowSlots.filter((r) => !movingSet.has(r));
+      const movingRows = bundle.rows;
+
+      // Determine insertion point relative to target row
+      let insertIdx = restRows.indexOf(toRow);
+      if (insertIdx === -1) return;
+      if (toRow > movingRows[0]) insertIdx += 1;
+
+      const newOrder = [
+        ...restRows.slice(0, insertIdx),
+        ...movingRows,
+        ...restRows.slice(insertIdx)
+      ];
+      const rowMap = new Map();
+      newOrder.forEach((oldR, newR) => rowMap.set(oldR, newR));
+
+      pushHistory();
+      notes.forEach((n) => {
+        if (rowMap.has(n.row)) n.row = rowMap.get(n.row);
+        n.priority = rowToPriority(n.row);
+      });
+    } else {
+      pushHistory();
+      notes.forEach((n) => {
+        if (n.row === fromRow) {
+          n.row = toRow;
+        } else if (fromRow < toRow && n.row > fromRow && n.row <= toRow) {
+          n.row -= 1;
+        } else if (fromRow > toRow && n.row >= toRow && n.row < fromRow) {
+          n.row += 1;
+        }
+        n.priority = rowToPriority(n.row);
+      });
+    }
+
+    saveNotes();
+    render();
+    animateNotesFlip(beforeTops);
+  }
+
+  (function setupYAxisRowDrag() {
+    let dragging = false;
+    let pointerId = null;
+    let fromRow = -1;
+    let targetRow = -1;
+
+    function clearIndicators() {
+      yAxis.querySelectorAll('.y-row-label').forEach((el) => {
+        el.classList.remove('is-row-dragging', 'row-drop-above', 'row-drop-below');
+      });
+      gridRows.querySelectorAll('.grid-row').forEach((el) => {
+        el.classList.remove('row-drop-above', 'row-drop-below');
+      });
+    }
+
+    function updateIndicator() {
+      clearIndicators();
+      const yLabels = yAxis.querySelectorAll('.y-row-label');
+      const gRows = gridRows.querySelectorAll('.grid-row');
+      const bundle = fromRow >= 0 ? getRowDragBundle(fromRow) : { rows: [] };
+      const movingSet = new Set(bundle.rows);
+      bundle.rows.forEach((r) => {
+        if (yLabels[r]) yLabels[r].classList.add('is-row-dragging');
+      });
+      if (targetRow >= 0 && !movingSet.has(targetRow)) {
+        const cls = targetRow < fromRow ? 'row-drop-above' : 'row-drop-below';
+        if (yLabels[targetRow]) yLabels[targetRow].classList.add(cls);
+        if (gRows[targetRow]) gRows[targetRow].classList.add(cls);
+      }
+    }
+
+    yAxis.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      const lbl = ev.target.closest('.y-row-label');
+      if (!lbl) return;
+      const r = Number(lbl.dataset.row);
+      if (!Number.isFinite(r)) return;
+      ev.preventDefault();
+      dragging = true;
+      pointerId = ev.pointerId;
+      fromRow = r;
+      targetRow = r;
+      try { yAxis.setPointerCapture(pointerId); } catch (_) {}
+      updateIndicator();
+    });
+
+    yAxis.addEventListener('pointermove', (ev) => {
+      if (!dragging || ev.pointerId !== pointerId) return;
+      ev.preventDefault();
+      const rect = yAxis.getBoundingClientRect();
+      const relY = clamp(ev.clientY - rect.top, 0, Math.max(0, rect.height - 1));
+      const next = clamp(Math.floor(relY / rowHeight), 0, ROW_COUNT - 1);
+      if (next !== targetRow) {
+        targetRow = next;
+        updateIndicator();
+      }
+    });
+
+    function finish(ev) {
+      if (!dragging || (ev && ev.pointerId !== pointerId)) return;
+      const f = fromRow;
+      const t = targetRow;
+      dragging = false;
+      fromRow = -1;
+      targetRow = -1;
+      try { yAxis.releasePointerCapture(pointerId); } catch (_) {}
+      pointerId = null;
+      clearIndicators();
+      if (f >= 0 && t >= 0 && f !== t) {
+        moveSingleRow(f, t);
+      }
+    }
+
+    yAxis.addEventListener('pointerup', finish);
+    yAxis.addEventListener('pointercancel', finish);
+  })();
+
+  function getSubtreeEndIdx(members, startIdx, gpId) {
+    if (startIdx <= 0) return startIdx + 1;
+    const baseDepth = getTaskDepth(members[startIdx], gpId);
+    let end = startIdx + 1;
+    while (end < members.length && getTaskDepth(members[end], gpId) > baseDepth) {
+      end += 1;
+    }
+    return end;
+  }
+
   function reorderGroupMembers(groupId, fromIdx, toIdx) {
     if (fromIdx === toIdx) return;
     const members = [...getGroupMembers(groupId)].sort(
       (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
     );
     if (fromIdx < 0 || fromIdx >= members.length || toIdx < 0 || toIdx >= members.length) return;
+    const gpId = members[0].id;
+    const depths = members.map((m, i) => (i === 0 ? 0 : getTaskDepth(m, gpId)));
+
+    // Find subtree starting at fromIdx (consecutive deeper descendants below it)
+    const subtreeEnd = getSubtreeEndIdx(members, fromIdx, gpId);
+    if (fromIdx > 0 && toIdx > fromIdx && toIdx < subtreeEnd) return; // cannot drop inside own descendants
+
     pushHistory();
     const rows = members.map((m) => m.row);
-    const [moved] = members.splice(fromIdx, 1);
-    members.splice(toIdx, 0, moved);
-    members.forEach((m, i) => {
+    const baseDepth = depths[fromIdx];
+    const subtree = members.slice(fromIdx, subtreeEnd);
+    const subtreeDepths = depths.slice(fromIdx, subtreeEnd);
+
+    // Remaining items and their depths
+    const rest = [...members.slice(0, fromIdx), ...members.slice(subtreeEnd)];
+    const restDepths = [...depths.slice(0, fromIdx), ...depths.slice(subtreeEnd)];
+
+    let insertIdx;
+    if (toIdx < fromIdx) {
+      insertIdx = toIdx;
+    } else {
+      const destMember = members[toIdx];
+      const destPosInRest = rest.indexOf(destMember);
+      insertIdx = destPosInRest >= 0 ? destPosInRest + 1 : rest.length;
+    }
+
+    // Recompute depths: moved root becomes 1 level below the destination anchor above it
+    if (insertIdx === 0) {
+      // Dropped at very top -> becomes new 親タスク (0), descendants start at 1
+      subtree.forEach((m, k) => {
+        if (k === 0) {
+          m.depth = 0;
+        } else {
+          const offset = Math.max(1, subtreeDepths[k] - baseDepth);
+          m.depth = clamp(offset, 1, MAX_TASK_DEPTH);
+        }
+      });
+      rest.forEach((m, k) => {
+        m.depth = clamp(restDepths[k] === 0 ? 1 : restDepths[k], 1, MAX_TASK_DEPTH);
+      });
+    } else {
+      const anchorDepth = restDepths[insertIdx - 1];
+      const newBaseDepth = clamp(anchorDepth + 1, 1, MAX_TASK_DEPTH);
+      const delta = newBaseDepth - baseDepth;
+      subtree.forEach((m, k) => {
+        if (k === 0) {
+          m.depth = newBaseDepth;
+        } else {
+          m.depth = clamp(subtreeDepths[k] + delta, 1, MAX_TASK_DEPTH);
+        }
+      });
+      rest.forEach((m, k) => {
+        m.depth = k === 0 ? 0 : clamp(restDepths[k] || 1, 1, MAX_TASK_DEPTH);
+      });
+    }
+
+    const nextMembers = [...rest.slice(0, insertIdx), ...subtree, ...rest.slice(insertIdx)];
+    nextMembers.forEach((m, i) => {
       m.row = rows[i];
       m.priority = rowToPriority(m.row);
+      if (i === 0) m.depth = 0;
     });
     syncParentSpan(groupId);
     saveNotes();
@@ -1837,6 +2381,12 @@
       if (dragging) return;
       dragging = true;
       siblings = Array.from(detailContent.querySelectorAll('.detail-card[data-group-member="1"]'));
+      const depths = siblings.map((el) => Number(el.dataset.depth || 0));
+      let subtreeEnd = groupIdx + 1;
+      if (groupIdx > 0) {
+        while (subtreeEnd < siblings.length && depths[subtreeEnd] > depths[groupIdx]) subtreeEnd += 1;
+      }
+      card._subtreeEnd = subtreeEnd;
       const rects = siblings.map((el) => el.getBoundingClientRect());
       midYs = rects.map((r) => r.top + r.height / 2);
       if (rects.length >= 2) {
@@ -1846,14 +2396,20 @@
       }
       targetIdx = groupIdx;
       card.classList.add('is-reordering');
-      siblings.forEach((el) => { if (el !== card) el.classList.add('is-shifting'); });
+      siblings.forEach((el, i) => {
+        if (i > groupIdx && i < subtreeEnd) {
+          el.classList.add('is-subtree-follower');
+        } else if (el !== card) {
+          el.classList.add('is-shifting');
+        }
+      });
       try { card.setPointerCapture(ev.pointerId); } catch (_) {}
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
     }
 
     function onPointerDown(ev) {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
-      if (ev.target.closest('.detail-del-btn, .detail-edit-btn')) return;
+      if (ev.target.closest('.detail-del-btn, .detail-edit-btn, .detail-depth-btn')) return;
       const onHandle = Boolean(ev.target.closest('.detail-drag-handle'));
       pointerId = ev.pointerId;
       startY = ev.clientY;
@@ -1883,23 +2439,31 @@
         return;
       }
       ev.preventDefault();
+      const subEnd = card._subtreeEnd || (groupIdx + 1);
+      const subLen = subEnd - groupIdx;
+      const subShiftPx = subLen * stepH;
+
       card.style.transform = `translateY(${dy}px) scale(1.02)`;
+      for (let i = groupIdx + 1; i < subEnd; i++) {
+        siblings[i].style.transform = `translateY(${dy}px) scale(1.01)`;
+      }
 
       const curMidY = midYs[groupIdx] + dy;
       let nextTarget = groupIdx;
       for (let i = 0; i < midYs.length; i++) {
+        if (i > groupIdx && i < subEnd) continue;
         if (i < groupIdx && curMidY < midYs[i]) { nextTarget = i; break; }
-        if (i > groupIdx && curMidY > midYs[i]) { nextTarget = i; }
+        if (i >= subEnd && curMidY > midYs[i]) { nextTarget = i; }
       }
       targetIdx = nextTarget;
 
       siblings.forEach((el, i) => {
-        if (el === card) return;
+        if (i >= groupIdx && i < subEnd) return;
         let shift = 0;
-        if (targetIdx > groupIdx && i > groupIdx && i <= targetIdx) {
-          shift = -stepH;
+        if (targetIdx >= subEnd && i >= subEnd && i <= targetIdx) {
+          shift = -subShiftPx;
         } else if (targetIdx < groupIdx && i < groupIdx && i >= targetIdx) {
-          shift = stepH;
+          shift = subShiftPx;
         }
         el.style.transform = shift ? `translateY(${shift}px)` : '';
       });
@@ -1916,7 +2480,7 @@
         try { card.releasePointerCapture(ev.pointerId); } catch (_) {}
         card.classList.remove('is-reordering');
         siblings.forEach((el) => {
-          el.classList.remove('is-shifting');
+          el.classList.remove('is-shifting', 'is-subtree-follower');
           el.style.transform = '';
         });
         card.style.transform = '';
@@ -1930,6 +2494,69 @@
     card.addEventListener('pointermove', onPointerMove);
     card.addEventListener('pointerup', finishDrag);
     card.addEventListener('pointercancel', finishDrag);
+  }
+
+  const MAX_TASK_DEPTH = 8;
+
+  function getTaskDepth(note, groupParentId) {
+    if (!note || !note.groupId || note.id === groupParentId) return 0;
+    const raw = Number.isFinite(note.depth) ? Math.floor(note.depth) : 1;
+    return clamp(raw, 1, MAX_TASK_DEPTH);
+  }
+
+  function getRoleLabel(depth) {
+    if (depth <= 0) return '親タスク';
+    return '子'.repeat(clamp(depth, 1, MAX_TASK_DEPTH)) + 'タスク';
+  }
+
+  function adjustTaskDepth(noteId, delta) {
+    const note = notes.find((n) => n.id === noteId);
+    if (!note || !note.groupId) return;
+    const gp = getGroupParent(note.groupId);
+    if (!gp || gp.id === note.id) return;
+    const cur = getTaskDepth(note, gp.id);
+    const next = clamp(cur + delta, 1, MAX_TASK_DEPTH);
+    if (next === cur) return;
+    pushHistory();
+    note.depth = next;
+    saveNotes();
+    render();
+  }
+
+  function getHierarchyAnchor(note) {
+    if (!note || !note.groupId) return null;
+    const members = [...getGroupMembers(note.groupId)].sort(
+      (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
+    );
+    if (members.length < 2) return null;
+    const gp = members[0];
+    if (gp.id === note.id) return null;
+    const idx = members.findIndex((m) => m.id === note.id);
+    if (idx <= 0) return gp;
+    const myDepth = getTaskDepth(note, gp.id);
+    for (let i = idx - 1; i >= 0; i--) {
+      const d = i === 0 ? 0 : getTaskDepth(members[i], gp.id);
+      if (d < myDepth) return members[i];
+    }
+    return gp;
+  }
+
+  function clampGroupHierarchyDates(groupId) {
+    if (!groupId) return;
+    const members = [...getGroupMembers(groupId)].sort(
+      (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
+    );
+    if (members.length < 2) return;
+    const gpId = members[0].id;
+    const stack = [];
+    members.forEach((m, idx) => {
+      const d = idx === 0 ? 0 : getTaskDepth(m, gpId);
+      while (stack.length && stack[stack.length - 1].depth >= d) stack.pop();
+      if (stack.length && m.date < stack[stack.length - 1].date) {
+        m.date = stack[stack.length - 1].date;
+      }
+      stack.push({ depth: d, date: m.date });
+    });
   }
 
   function getGroupParent(groupId) {
@@ -2004,7 +2631,7 @@
         if (lastDeletedSnapshot) {
           notes = lastDeletedSnapshot.notes;
           lastDeletedSnapshot = null;
-          ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1);
+          ROW_COUNT = Math.max(1, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 2);
           buildRows();
           selectedNoteId = note.id;
           saveNotes();
@@ -2018,12 +2645,34 @@
 
     if (note.groupId && groupLen > 1 && groupIdx >= 0) {
       card.dataset.groupMember = '1';
-      const handle = document.createElement('span');
-      handle.className = 'detail-drag-handle';
-      handle.textContent = '⋮⋮ 並替';
-      handle.title = '上下にスライドして行を入れ替え';
-      actionsRow.appendChild(handle);
-      attachDetailCardReorder(card, note.groupId, groupIdx);
+      const leftTools = document.createElement('div');
+      leftTools.className = 'detail-left-tools';
+
+      if (groupIdx > 0) {
+        const gp = getGroupParent(note.groupId);
+        const curDepth = getTaskDepth(note, gp ? gp.id : null);
+
+        const outBtn = document.createElement('button');
+        outBtn.type = 'button';
+        outBtn.className = 'detail-depth-btn';
+        outBtn.textContent = '◀';
+        outBtn.title = '階層を1つ浅くする';
+        outBtn.disabled = curDepth <= 1;
+        outBtn.addEventListener('click', () => adjustTaskDepth(note.id, -1));
+
+        const inBtn = document.createElement('button');
+        inBtn.type = 'button';
+        inBtn.className = 'detail-depth-btn';
+        inBtn.textContent = '▶';
+        inBtn.title = '階層を1つ深くする（最大8階層）';
+        inBtn.disabled = curDepth >= MAX_TASK_DEPTH;
+        inBtn.addEventListener('click', () => adjustTaskDepth(note.id, 1));
+
+        leftTools.appendChild(outBtn);
+        leftTools.appendChild(inBtn);
+      }
+
+      if (leftTools.childNodes.length > 0) actionsRow.appendChild(leftTools);
     }
 
     const rightWrap = document.createElement('div');
@@ -2043,6 +2692,7 @@
       detailEmpty.style.display = 'flex';
       detailContent.style.display = 'none';
       detailContent.innerHTML = '';
+      if (calloutLinksSvg) calloutLinksSvg.innerHTML = '';
       return;
     }
 
@@ -2058,9 +2708,13 @@
         (a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date))
       );
       detailContent.classList.remove('two-col');
+      const gpId = members.length ? members[0].id : null;
       members.forEach((m, idx) => {
-        const label = idx === 0 ? '親タスク' : `子タスク ${idx}`;
+        const depth = idx === 0 ? 0 : getTaskDepth(m, gpId);
+        const label = getRoleLabel(depth);
         const card = buildDetailCard(m, label, idx, members.length);
+        card.dataset.depth = String(depth);
+        if (depth > 0) card.style.marginLeft = `${Math.min(depth, MAX_TASK_DEPTH) * 6}px`;
         if (m.id === note.id) card.style.boxShadow = '0 0 0 2px var(--ink)';
         detailContent.appendChild(card);
       });
@@ -2231,7 +2885,11 @@
     syncRowCount();
     const days = getPeriodDays();
     const todayISO = getTodayISO();
-    periodLabel.textContent = `${viewYear}年${viewMonth + 1}月 ${viewHalf === 1 ? '前半' : '後半'}`;
+    const firstD = days[0];
+    const lastD = days[days.length - 1];
+    periodLabel.textContent = firstD.year !== lastD.year
+      ? `${firstD.year}/${firstD.month}/${firstD.day} 〜 ${lastD.year}/${lastD.month}/${lastD.day}`
+      : `${firstD.month}/${firstD.day} 〜 ${lastD.month}/${lastD.day}`;
 
     document.documentElement.style.setProperty('--day-count', String(days.length));
     document.documentElement.style.setProperty('--col-w', `${colWidth}px`);
@@ -2254,7 +2912,8 @@
       const head = document.createElement('div');
       head.className = `date-col-head ${cls}`;
       head.title = isBlocked ? 'タップで作業不可を解除' : 'タップで作業不可の日にする（×）';
-      head.innerHTML = `<span class="date-num">${d.day}</span><span class="date-dow">${DOW[d.dow]}</span>`;
+      const dayLabel = (d.day === 1 || d.iso === days[0].iso) ? `${d.month}/${d.day}` : `${d.day}`;
+      head.innerHTML = `<span class="date-num">${dayLabel}</span><span class="date-dow">${DOW[d.dow]}</span>`;
       head.addEventListener('click', () => {
         if (blockedDates.has(d.iso)) {
           blockedDates.delete(d.iso);
@@ -2291,7 +2950,11 @@
       const row = clamp(n.row, 0, ROW_COUNT - 1);
       const span = getNoteSpan(n);
       const groupParent = n.groupId ? getGroupParent(n.groupId) : null;
-      const isChild = Boolean(groupParent && groupParent.id !== n.id && !slice.contLeft);
+      const noteDepth = groupParent ? getTaskDepth(n, groupParent.id) : 0;
+      const isChild = Boolean(noteDepth > 0 && !slice.contLeft);
+      const rawIndentPx = noteDepth * 10;
+      const maxIndentPx = Math.max(0, Math.floor(slice.visSpan * colWidth - 38));
+      const childIndentPx = isChild ? Math.min(rawIndentPx, maxIndentPx) : 0;
 
       const el = document.createElement('div');
       el.className = [
@@ -2305,7 +2968,8 @@
       ].filter(Boolean).join(' ');
       el.dataset.id = n.id;
       el.dataset.color = n.color || 'yellow';
-      el.style.left = `calc(${slice.startIdx} * var(--col-w) + ${isChild ? 17 : 5}px)`;
+      el.style.left = `calc(${slice.startIdx} * var(--col-w) + ${5 + childIndentPx}px)`;
+      if (isChild) el.style.setProperty('--child-indent', `${childIndentPx}px`);
       el.style.top = `calc(${row} * var(--row-h) + ${rowHeight < 28 ? 2 : 4}px)`;
       el.style.setProperty('--visible-span', String(slice.visSpan));
       el.style.setProperty('--rot', `${hashRotation(n)}deg`);
@@ -2315,9 +2979,9 @@
 
       const meta = document.createElement('span');
       meta.className = 'note-meta';
+      const DEPTH_BADGES = ['親', '１', '２', '３', '４', '５', '６', '７', '８'];
       const parts = [];
-      if (n.groupId) parts.push('🔗');
-      if (span > 1) parts.push(`${span}日間`);
+      if (n.groupId) parts.push(DEPTH_BADGES[clamp(noteDepth, 0, MAX_TASK_DEPTH)] || String(noteDepth));
       meta.textContent = parts.join(' ');
       strip.appendChild(meta);
 
@@ -2369,6 +3033,9 @@
 
     renderEpicsLane(days);
     drawGroupLinks();
+    renderCustomLinks(days);
+    renderRowAfterEndGreyOut(days);
+    refreshYAxisColors();
     renderDetailBar();
   }
 
@@ -2473,13 +3140,24 @@
     let targetRow = note.row;
     let hoverTargetNote = null;
     let hoverTargetEl = null;
+    let nestHoldTimer = null;
+    let nestReadyTarget = null;
+    let detachHoldTimer = null;
+    let detachReady = false;
+    let detachHoverRow = -1;
 
     function clearGroupTarget() {
+      if (nestHoldTimer) { clearTimeout(nestHoldTimer); nestHoldTimer = null; }
       if (hoverTargetEl) {
-        hoverTargetEl.classList.remove('group-target');
+        hoverTargetEl.classList.remove('group-target', 'group-target-charging', 'group-target-ready');
         hoverTargetEl = null;
       }
       hoverTargetNote = null;
+      nestReadyTarget = null;
+      if (detachHoldTimer) { clearTimeout(detachHoldTimer); detachHoldTimer = null; }
+      detachReady = false;
+      detachHoverRow = -1;
+      el.classList.remove('group-target-charging', 'group-target-ready');
     }
 
     el.addEventListener('pointerdown', (ev) => {
@@ -2514,6 +3192,9 @@
       }
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
+      const gpCheck = note.groupId ? getGroupParent(note.groupId) : null;
+      const isChildTask = Boolean(gpCheck && gpCheck.id !== note.id);
+
       if (!dragging && Math.hypot(dx, dy) > 6) {
         dragging = true;
         el.classList.add('dragging');
@@ -2526,52 +3207,151 @@
       const relX = clamp(ev.clientX - rect.left, 0, rect.width - 1);
       const relY = clamp(ev.clientY - rect.top, 0, rect.height - 1);
 
-      const noteW = el.offsetWidth;
-      const noteH = el.offsetHeight;
-      el.style.left = `${clamp(relX - noteW / 2, 0, Math.max(0, rect.width - noteW))}px`;
-      el.style.top = `${clamp(relY - noteH / 2, 0, rect.height - noteH)}px`;
-
-      const colIdx = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
+      const colIdxRaw = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
       const rawRow = clamp(Math.floor(relY / rowH), 0, ROW_COUNT - 1);
-      const hoveredISO = days[colIdx].iso;
 
-      const overlappedNote = notes.find(
-        (n) =>
-          n.id !== note.id &&
-          n.row === rawRow &&
-          hoveredISO >= n.date &&
-          hoveredISO <= getNoteEnd(n) &&
-          (!hideDone || !n.done) &&
-          (activeFilter === 'all' || n.color === activeFilter)
-      );
+      const span = getNoteSpan(note);
 
-      if (overlappedNote) {
-        const targetDom = notesLayer.querySelector(`.note[data-id="${overlappedNote.id}"]`);
-        if (hoverTargetEl !== targetDom) {
-          clearGroupTarget();
-          hoverTargetEl = targetDom;
-          if (hoverTargetEl) hoverTargetEl.classList.add('group-target');
-        }
-        hoverTargetNote = overlappedNote;
-        dropCell.classList.remove('visible');
-      } else {
-        clearGroupTarget();
-        const span = getNoteSpan(note);
-        const freeRow = findNearestFreeRowForRange(hoveredISO, span, rawRow, note.id);
-        if (freeRow !== null) {
+      if (isChildTask) {
+        const members = [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row);
+        const minGroupRow = members[0].row;
+        const minChildRow = minGroupRow + 1;
+        const maxChildRow = members[members.length - 1].row;
+        const isOutsideGroup = rawRow < minGroupRow || rawRow > maxChildRow;
+        const isRowEmpty = !notes.some((n) => n.row === rawRow);
+
+        const noteW = el.offsetWidth;
+        const noteH = el.offsetHeight;
+
+        if (isOutsideGroup && isRowEmpty) {
+          // Hovering over an empty row outside the group: start 1.5s timer to detach as independent parent
+          if (detachHoverRow !== rawRow) {
+            if (detachHoldTimer) { clearTimeout(detachHoldTimer); detachHoldTimer = null; }
+            detachReady = false;
+            detachHoverRow = rawRow;
+            el.classList.remove('group-target-ready');
+            el.classList.add('group-target-charging');
+            detachHoldTimer = setTimeout(() => {
+              detachHoldTimer = null;
+              if (detachHoverRow === rawRow) {
+                detachReady = true;
+                el.classList.remove('group-target-charging');
+                el.classList.add('group-target-ready');
+                dropBadge.textContent = '離すと親タスクとして独立します';
+                if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+              }
+            }, 1500);
+          }
+
+          const hoveredISO = days[colIdxRaw].iso;
+          el.style.left = `${clamp(relX - noteW / 2, 0, Math.max(0, rect.width - noteW))}px`;
+          el.style.top = `${clamp(relY - noteH / 2, 0, Math.max(0, rect.height - noteH))}px`;
+
           targetDate = hoveredISO;
-          targetRow = freeRow;
-          const info = getRowInfo(freeRow);
-          const visEndIdx = Math.min(days.length - 1, colIdx + span - 1);
-          const visSpan = visEndIdx - colIdx + 1;
+          targetRow = rawRow;
+          const info = getRowInfo(rawRow);
+          const visEndIdx = Math.min(days.length - 1, colIdxRaw + span - 1);
+          const visSpan = visEndIdx - colIdxRaw + 1;
           dropCell.classList.add('visible');
-          dropCell.style.left = `${colIdx * colWidth}px`;
-          dropCell.style.top = `${freeRow * rowH}px`;
+          dropCell.style.left = `${colIdxRaw * colWidth}px`;
+          dropCell.style.top = `${rawRow * rowH}px`;
           dropCell.style.width = `${visSpan * colWidth}px`;
           dropCell.style.height = `${rowH}px`;
-          dropBadge.textContent = span > 1
-            ? `${formatShortDate(targetDate)}〜（${span}日間）Lv.${info.sub}`
-            : `${formatShortDate(targetDate)}(${DOW[days[colIdx].dow]}) Lv.${info.sub}`;
+          dropBadge.textContent = detachReady
+            ? '離すと親タスクとして独立します'
+            : `${formatShortDate(targetDate)}(${DOW[days[colIdxRaw].dow]}) ${info.text}（1.5秒で独立）`;
+        } else {
+          if (detachHoldTimer) { clearTimeout(detachHoldTimer); detachHoldTimer = null; }
+          detachReady = false;
+          detachHoverRow = -1;
+          el.classList.remove('group-target-charging', 'group-target-ready');
+
+          const clampedRow = clamp(rawRow, minChildRow, maxChildRow);
+          const minAnchor = getHierarchyAnchor(note) || gpCheck;
+          const minDateISO = minAnchor.date;
+          const parentIdx = days.findIndex((d) => d.iso >= minDateISO);
+          const minColIdx = parentIdx >= 0 ? parentIdx : days.length;
+          const clampedColIdx = clamp(colIdxRaw, Math.min(minColIdx, days.length - 1), days.length - 1);
+          const hoveredISO = days[clampedColIdx].iso;
+          const finalISO = hoveredISO < minDateISO ? minDateISO : hoveredISO;
+
+          el.style.left = `${clamp(relX - noteW / 2, minColIdx * colWidth, Math.max(minColIdx * colWidth, rect.width - noteW))}px`;
+          el.style.top = `${clamp(relY - noteH / 2, minChildRow * rowH, Math.max(minChildRow * rowH, (maxChildRow + 1) * rowH - noteH))}px`;
+
+          targetDate = finalISO;
+          targetRow = clampedRow;
+          const info = getRowInfo(clampedRow);
+          const visEndIdx = Math.min(days.length - 1, clampedColIdx + span - 1);
+          const visSpan = visEndIdx - clampedColIdx + 1;
+          dropCell.classList.add('visible');
+          dropCell.style.left = `${clampedColIdx * colWidth}px`;
+          dropCell.style.top = `${clampedRow * rowH}px`;
+          dropCell.style.width = `${visSpan * colWidth}px`;
+          dropCell.style.height = `${rowH}px`;
+          dropBadge.textContent = `${formatShortDate(targetDate)}(${DOW[days[clampedColIdx].dow]}) ${info.text}（親の内側）`;
+        }
+      } else {
+        const noteW = el.offsetWidth;
+        const noteH = el.offsetHeight;
+        el.style.left = `${clamp(relX - noteW / 2, 0, Math.max(0, rect.width - noteW))}px`;
+        el.style.top = `${clamp(relY - noteH / 2, 0, rect.height - noteH)}px`;
+
+        const hoveredISO = days[colIdxRaw].iso;
+        targetDate = hoveredISO;
+        targetRow = rawRow;
+        const info = getRowInfo(rawRow);
+        const visEndIdx = Math.min(days.length - 1, colIdxRaw + span - 1);
+        const visSpan = visEndIdx - colIdxRaw + 1;
+        const movingCount = note.groupId ? getGroupMembers(note.groupId).length : 1;
+
+        // Detect hovering over another parent (or standalone) task for 1.5s nesting
+        const hoveredParent = notes.find((n) => {
+          if (n.id === note.id) return false;
+          if (note.groupId && n.groupId === note.groupId) return false;
+          if (n.row !== rawRow) return false;
+          if (hoveredISO < n.date || hoveredISO > getNoteEnd(n)) return false;
+          if (hideDone && n.done) return false;
+          if (activeFilter !== 'all' && n.color !== activeFilter) return false;
+          const nGp = n.groupId ? getGroupParent(n.groupId) : null;
+          return !nGp || nGp.id === n.id; // must be parent or standalone
+        });
+
+        if (hoveredParent) {
+          if (!hoverTargetNote || hoverTargetNote.id !== hoveredParent.id) {
+            clearGroupTarget();
+            hoverTargetNote = hoveredParent;
+            hoverTargetEl = notesLayer.querySelector(`.note[data-id="${hoveredParent.id}"]`);
+            if (hoverTargetEl) hoverTargetEl.classList.add('group-target-charging');
+            nestHoldTimer = setTimeout(() => {
+              nestHoldTimer = null;
+              if (hoverTargetNote && hoverTargetNote.id === hoveredParent.id) {
+                nestReadyTarget = hoveredParent;
+                if (hoverTargetEl) {
+                  hoverTargetEl.classList.remove('group-target-charging');
+                  hoverTargetEl.classList.add('group-target-ready');
+                }
+                dropBadge.textContent = '離すと子タスクになります';
+                if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+              }
+            }, 1500);
+          }
+        } else {
+          clearGroupTarget();
+        }
+
+        dropCell.classList.add('visible');
+        dropCell.style.left = `${colIdxRaw * colWidth}px`;
+        dropCell.style.top = `${rawRow * rowH}px`;
+        dropCell.style.width = `${visSpan * colWidth}px`;
+        dropCell.style.height = `${movingCount * rowH}px`;
+        if (nestReadyTarget) {
+          dropBadge.textContent = '離すと子タスクになります';
+        } else if (hoverTargetNote) {
+          dropBadge.textContent = 'そのまま1.5秒で子タスク化 / すぐ離すと移動';
+        } else {
+          dropBadge.textContent = movingCount > 1
+            ? `${formatShortDate(targetDate)}(${DOW[days[colIdxRaw].dow]}) ${info.text}（グループ${movingCount}件）`
+            : `${formatShortDate(targetDate)}(${DOW[days[colIdxRaw].dow]}) ${info.text}`;
         }
       }
     });
@@ -2584,21 +3364,257 @@
       if (dragging) {
         el.classList.remove('dragging');
         dropCell.classList.remove('visible');
-        if (hoverTargetNote) {
-          const targetRef = hoverTargetNote;
-          clearGroupTarget();
+        const readyParent = nestReadyTarget;
+        const shouldDetach = detachReady;
+        const detachToRow = targetRow;
+        const detachToDate = targetDate;
+        clearGroupTarget();
+        if (shouldDetach && note.groupId) {
+          const beforeTops = new Map();
+          notesLayer.querySelectorAll('.note[data-id]').forEach((nodeEl) => {
+            beforeTops.set(nodeEl.dataset.id, nodeEl.getBoundingClientRect().top);
+          });
+
           pushHistory();
-          groupTwoNotes(note, targetRef);
+          const oldGroupId = note.groupId;
+          const oldMembers = [...getGroupMembers(oldGroupId)].sort((a, b) => a.row - b.row);
+          const gpId = oldMembers[0].id;
+          const startIdx = oldMembers.findIndex((m) => m.id === note.id);
+          const myDepth = startIdx > 0 ? getTaskDepth(note, gpId) : 0;
+          const subEnd = getSubtreeEndIdx(oldMembers, startIdx, gpId);
+          const detachedSubtree = oldMembers.slice(startIdx, subEnd);
+          const detachedIds = new Set(detachedSubtree.map((m) => m.id));
+
+          // Pick a fresh color different from the old group's color (prefer unused, else least-used)
+          const oldColor = note.color;
+          const colorCounts = {};
+          COLORS.forEach((c) => { colorCounts[c] = 0; });
+          notes.forEach((n) => {
+            if (!detachedIds.has(n.id) && COLORS.includes(n.color)) colorCounts[n.color] += 1;
+          });
+          const candidates = COLORS.filter((c) => c !== oldColor);
+          const unused = candidates.filter((c) => colorCounts[c] === 0);
+          const newColor = unused.length
+            ? unused[0]
+            : candidates.sort((a, b) => colorCounts[a] - colorCounts[b])[0];
+
+          const dayDelta = diffDays(note.date, detachToDate);
+          const newGid = detachedSubtree.length > 1 ? makeId('g_') : null;
+          detachedSubtree.forEach((m, k) => {
+            const origD = k === 0 ? myDepth : getTaskDepth(m, gpId);
+            m.groupId = newGid;
+            m.color = newColor;
+            m.depth = k === 0 ? 0 : clamp(origD - myDepth, 1, MAX_TASK_DEPTH);
+            if (dayDelta !== 0) m.date = addDays(m.date, dayDelta);
+            m.row = detachToRow + k;
+            m.priority = rowToPriority(m.row);
+          });
+
+          // If rows below detached subtree inside old group existed, compact them cleanly upward
+          const remainRows = notes.filter((n) => !detachedIds.has(n.id)).sort((a, b) => a.row - b.row);
+          // Re-pack emptied gaps where detached notes came from while keeping target block clear
+          const topBound = detachToRow;
+          const detachedLen = detachedSubtree.length;
+          const compactPool = [];
+          remainRows.forEach((n) => { compactPool.push(n); });
+          // Simply remove empty rows that belonged strictly to detached subtree before detach
+          const oldDetachedMin = Math.min(...oldMembers.slice(startIdx, subEnd).map((_, idx) => startIdx + idx));
+          // Better: assign clean contiguous rows 0..N-1 putting detached block at desired position
+          const orderedRest = [];
+          let inserted = false;
+          const unitMap = new Map();
+          remainRows.forEach((n) => {
+            const key = n.groupId ? `g:${n.groupId}` : `n:${n.id}`;
+            if (!unitMap.has(key)) unitMap.set(key, []);
+            unitMap.get(key).push(n);
+          });
+          const units = [...unitMap.values()].map((members) => {
+            members.sort((a, b) => a.row - b.row);
+            return { members, minRow: members[0].row };
+          }).sort((a, b) => a.minRow - b.minRow);
+          units.forEach((u) => {
+            if (!inserted && u.minRow >= detachToRow) {
+              orderedRest.push(...detachedSubtree);
+              inserted = true;
+            }
+            orderedRest.push(...u.members);
+          });
+          if (!inserted) orderedRest.push(...detachedSubtree);
+          orderedRest.forEach((n, r) => {
+            n.row = r;
+            n.priority = rowToPriority(r);
+          });
+
+          cleanupSingletonGroups();
+          if (getGroupMembers(oldGroupId).length >= 2) syncParentSpan(oldGroupId);
+          if (newGid) syncParentSpan(newGid);
+          selectedNoteId = note.id;
+
           saveNotes();
           render();
-          showToast('グループ化しました（同色・日付の若い方が上）');
-        } else {
-          if (note.date !== targetDate || note.row !== targetRow) pushHistory();
-          note.date = targetDate;
-          note.row = targetRow;
-          note.priority = rowToPriority(targetRow);
-          if (note.groupId) sortGroupByDate(note.groupId);
+          animateNotesFlip(beforeTops);
+          showToast(detachedSubtree.length > 1 ? 'グループから抜けて新しい親タスクにしました' : 'グループから抜けて独立させました');
+        } else if (readyParent && readyParent.id !== note.id) {
+          const beforeTops = new Map();
+          notesLayer.querySelectorAll('.note[data-id]').forEach((nodeEl) => {
+            beforeTops.set(nodeEl.dataset.id, nodeEl.getBoundingClientRect().top);
+          });
+
+          pushHistory();
+          if (!readyParent.groupId) {
+            readyParent.groupId = makeId('g_');
+            readyParent.depth = 0;
+          }
+          const targetGid = readyParent.groupId;
+          const targetColor = readyParent.color;
+
+          const movingMembers = note.groupId
+            ? [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row)
+            : [note];
+          const movingIds = new Set(movingMembers.map((m) => m.id));
+          const oldGroupId = note.groupId;
+
+          const existingTargetMembers = [...getGroupMembers(targetGid)]
+            .filter((m) => !movingIds.has(m.id))
+            .sort((a, b) => a.row - b.row);
+
+          movingMembers.forEach((m, idx) => {
+            const oldDepth = idx === 0 ? 0 : (Number.isFinite(m.depth) ? Math.floor(m.depth) : 1);
+            m.groupId = targetGid;
+            m.color = targetColor;
+            m.depth = clamp(oldDepth + 1, 1, MAX_TASK_DEPTH);
+          });
+
+          const combinedGroup = [...existingTargetMembers, ...movingMembers];
+          const insertAtRow = existingTargetMembers[0].row;
+
+          const unitMap = new Map();
+          notes.forEach((n) => {
+            if (movingIds.has(n.id) || n.groupId === targetGid) return;
+            const key = n.groupId ? `g:${n.groupId}` : `n:${n.id}`;
+            if (!unitMap.has(key)) unitMap.set(key, []);
+            unitMap.get(key).push(n);
+          });
+          const otherUnits = [...unitMap.values()].map((members) => {
+            const minRow = members.reduce((mn, m) => Math.min(mn, m.row), Infinity);
+            members.sort((a, b) => a.row - b.row);
+            return { members, minRow };
+          }).sort((a, b) => a.minRow - b.minRow);
+
+          const orderedNotes = [];
+          let placedCombined = false;
+          otherUnits.forEach((u) => {
+            if (!placedCombined && u.minRow >= insertAtRow) {
+              orderedNotes.push(...combinedGroup);
+              placedCombined = true;
+            }
+            orderedNotes.push(...u.members);
+          });
+          if (!placedCombined) orderedNotes.push(...combinedGroup);
+
+          orderedNotes.forEach((n, r) => {
+            n.row = r;
+            n.priority = rowToPriority(r);
+          });
+          if (oldGroupId && oldGroupId !== targetGid) cleanupSingletonGroups();
+          clampGroupHierarchyDates(targetGid);
+          syncParentSpan(targetGid);
+          selectedNoteId = note.id;
+
           saveNotes();
+          render();
+          animateNotesFlip(beforeTops);
+          const pTitle = (readyParent.text || '親タスク').replace(/\n/g, ' ').trim().slice(0, 10);
+          showToast(`「${pTitle}」の子タスクにしました`);
+        } else if (note.date !== targetDate || note.row !== targetRow) {
+          const beforeTops = new Map();
+          notesLayer.querySelectorAll('.note[data-id]').forEach((nodeEl) => {
+            beforeTops.set(nodeEl.dataset.id, nodeEl.getBoundingClientRect().top);
+          });
+
+          pushHistory();
+          const gpEnd = note.groupId ? getGroupParent(note.groupId) : null;
+          const isChildEnd = Boolean(gpEnd && gpEnd.id !== note.id);
+
+          if (isChildEnd) {
+            // Child task: date cannot precede its upper-hierarchy task; row stays inside parent's child rows
+            const minAnchorEnd = getHierarchyAnchor(note) || gpEnd;
+            const finalDate = targetDate < minAnchorEnd.date ? minAnchorEnd.date : targetDate;
+            note.date = finalDate;
+
+            const oldRow = note.row;
+            const newRow = targetRow;
+            if (oldRow !== newRow) {
+              const members = [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row);
+              members.forEach((m) => {
+                if (m.id === note.id) {
+                  m.row = newRow;
+                } else if (oldRow < newRow && m.row > oldRow && m.row <= newRow) {
+                  m.row -= 1;
+                } else if (oldRow > newRow && m.row >= newRow && m.row < oldRow) {
+                  m.row += 1;
+                }
+                m.priority = rowToPriority(m.row);
+              });
+            }
+            clampGroupHierarchyDates(note.groupId);
+            syncParentSpan(note.groupId);
+          } else {
+            const dayDelta = diffDays(note.date, targetDate);
+            const movingMembers = note.groupId
+              ? [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row)
+              : [note];
+            const movingIds = new Set(movingMembers.map((m) => m.id));
+
+            // Shift date for the entire task group (parent + all children)
+            if (dayDelta !== 0) {
+              movingMembers.forEach((m) => {
+                m.date = addDays(m.date, dayDelta);
+              });
+            }
+
+            // Group all remaining notes into logical units (parent+children stay together when pushed down)
+            const unitMap = new Map();
+            notes.forEach((n) => {
+              if (movingIds.has(n.id)) return;
+              const key = n.groupId ? `g:${n.groupId}` : `n:${n.id}`;
+              if (!unitMap.has(key)) unitMap.set(key, []);
+              unitMap.get(key).push(n);
+            });
+
+            const units = [...unitMap.values()].map((members) => {
+              const minRow = members.reduce((mn, m) => Math.min(mn, m.row), Infinity);
+              const maxRow = members.reduce((mx, m) => Math.max(mx, m.row), -Infinity);
+              return { members, minRow, maxRow };
+            }).sort((a, b) => a.minRow - b.minRow);
+
+            // Place moving parent + children at targetRow
+            movingMembers.forEach((m, idx) => {
+              m.row = targetRow + idx;
+            });
+
+            // Push down any unit (parent+children together) that overlaps or sits below targetRow
+            let cursor = targetRow + movingMembers.length;
+            units.forEach((u) => {
+              if (u.maxRow >= targetRow) {
+                if (u.minRow < cursor) {
+                  const shift = cursor - u.minRow;
+                  u.members.forEach((m) => { m.row += shift; });
+                  cursor = u.maxRow + shift + 1;
+                } else {
+                  cursor = Math.max(cursor, u.maxRow + 1);
+                }
+              }
+            });
+
+            notes.forEach((n) => { n.priority = rowToPriority(n.row); });
+            if (note.groupId) syncParentSpan(note.groupId);
+          }
+
+          saveNotes();
+          render();
+          animateNotesFlip(beforeTops);
+        } else {
           render();
         }
       } else {
@@ -2752,7 +3768,16 @@
     buildRows();
 
     // Ensure parent belongs to a group
-    if (!parentNote.groupId) parentNote.groupId = makeId('g_');
+    if (!parentNote.groupId) {
+      parentNote.groupId = makeId('g_');
+      parentNote.depth = 0;
+    }
+    const gp = getGroupParent(parentNote.groupId);
+    const parentDepth = gp ? getTaskDepth(parentNote, gp.id) : 0;
+    const childDepth = Math.min(parentDepth + 1, MAX_TASK_DEPTH);
+    if (parentDepth >= MAX_TASK_DEPTH) {
+      showToast('最大8階層（子子子子子子子子タスク）までです');
+    }
 
     const child = {
       id: makeId('n_'),
@@ -2763,6 +3788,7 @@
       priority: rowToPriority(insertRow),
       color: parentNote.color,
       groupId: parentNote.groupId,
+      depth: childDepth,
       done: false
     };
     notes.push(child);
@@ -2774,7 +3800,9 @@
 
   function openEditModal(note, isNewChild = false, parentNote = null) {
     editingId = note.id;
-    modalTitle.textContent = isNewChild ? '子付箋を追加' : '付箋を編集';
+    modalTitle.textContent = isNewChild
+      ? `${getRoleLabel(clamp(note.depth || 1, 1, MAX_TASK_DEPTH))}を追加`
+      : '付箋を編集';
     noteText.value = note.text;
     noteMemo.value = note.memo || '';
     noteDate.value = note.date;
@@ -2837,6 +3865,20 @@
   nextPeriodBtn.addEventListener('click', () => stepPeriod(1));
   undoBtn.addEventListener('click', performUndo);
   todayBtn.addEventListener('click', () => { setPeriodToToday(); render(); });
+  linkModeBtn.addEventListener('click', () => setLinkMode(!linkMode));
+  linkMenuDeleteBtn.addEventListener('click', () => {
+    if (!activeLinkMenuId) return;
+    links = links.filter((l) => l.id !== activeLinkMenuId);
+    closeLinkMenu();
+    saveNotes();
+    renderCustomLinks(getPeriodDays());
+    showToast('関連付けを削除しました');
+  });
+  document.addEventListener('click', (ev) => {
+    if (linkMenuPop.classList.contains('open') && !ev.target.closest('#linkMenuPop')) {
+      closeLinkMenu();
+    }
+  });
   addNoteBtn.addEventListener('click', () => openCreateModal());
 
   // Prevent iPadOS long-press selection / callout menu on the board
@@ -2885,7 +3927,7 @@
   cancelModalBtn.addEventListener('click', closeModal);
   noteModal.addEventListener('click', (ev) => { if (ev.target === noteModal) closeModal(); });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { closeModal(); menuPop.classList.remove('open'); }
+    if (ev.key === 'Escape') { closeModal(); menuPop.classList.remove('open'); closeLinkMenu(); if (linkMode) setLinkMode(false); }
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
       if (noteModal.classList.contains('open')) return;
       ev.preventDefault();
@@ -2975,8 +4017,10 @@
       showToast(assignedRow !== requestedRow ? '空き行にずらして貼りました' : '付箋を貼りました');
     }
 
-    const [ny, nm, nd] = date.split('-').map(Number);
-    if (ny && nm && nd) { viewYear = ny; viewMonth = nm - 1; viewHalf = nd <= 15 ? 1 : 2; }
+    const curDays = getPeriodDays();
+    if (curDays.length && (date < curDays[0].iso || date > curDays[curDays.length - 1].iso)) {
+      viewStartISO = addDays(date, -2);
+    }
 
     pendingNewChildId = null;
     pendingParentId = null;
@@ -3023,7 +4067,7 @@
       if (lastDeletedSnapshot) {
         notes = lastDeletedSnapshot.notes;
         lastDeletedSnapshot = null;
-        ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1);
+        ROW_COUNT = Math.max(1, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 2);
         buildRows();
         saveNotes();
         render();
@@ -3045,7 +4089,7 @@
     closeModal();
     render();
     showToast('付箋を削除しました', '元に戻す', () => {
-      if (lastDeletedSnapshot) { notes = lastDeletedSnapshot.notes; lastDeletedSnapshot = null; ROW_COUNT = Math.max(BASE_ROW_COUNT, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 1); buildRows(); saveNotes(); render(); }
+      if (lastDeletedSnapshot) { notes = lastDeletedSnapshot.notes; lastDeletedSnapshot = null; ROW_COUNT = Math.max(1, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 2); buildRows(); saveNotes(); render(); }
     });
   });
 
@@ -3076,6 +4120,72 @@
     saveNotes();
     render();
     showToast(`${removed.length}枚を削除しました`, '元に戻す', () => { notes = backup; saveNotes(); render(); });
+  });
+
+  function csvCell(val) {
+    const s = String(val == null ? '' : val);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  exportCsvBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    const COLOR_NAMES = { yellow: '黄', pink: 'ピンク', mint: 'ミント', blue: 'ブルー', lavender: 'ラベンダー' };
+    const sorted = [...notes].sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
+    const header = ['行', '大親', '役割', 'タイトル', 'メモ', '開始日', '終了日', '日数', '状態', '色', '関連付け'];
+    const rows = [header.map(csvCell).join(',')];
+
+    sorted.forEach((n) => {
+      const ep = epics.find(
+        (e) =>
+          (n.groupId && (e.groupIds || []).includes(n.groupId)) ||
+          (e.noteIds || []).includes(n.id)
+      );
+      const gp = n.groupId ? getGroupParent(n.groupId) : null;
+      const depth = gp ? getTaskDepth(n, gp.id) : 0;
+      const role = n.groupId ? getRoleLabel(depth) : '単体';
+      const span = getNoteSpan(n);
+      const linkedTitles = links
+        .filter((l) => l.fromId === n.id || l.toId === n.id)
+        .map((l) => {
+          const otherId = l.fromId === n.id ? l.toId : l.fromId;
+          const other = notes.find((x) => x.id === otherId);
+          return other ? (other.text || '無題').replace(/\n/g, ' ').trim() : '';
+        })
+        .filter(Boolean)
+        .join(' / ');
+
+      rows.push([
+        n.row + 1,
+        ep ? (ep.title || '大親') : '',
+        role,
+        (n.text || '').replace(/\n/g, ' ').trim(),
+        (n.memo || '').trim(),
+        n.date,
+        getNoteEnd(n),
+        span,
+        n.done ? '済' : '未完了',
+        COLOR_NAMES[n.color] || n.color || '',
+        linkedTitles
+      ].map(csvCell).join(','));
+    });
+
+    const csv = '\uFEFF' + rows.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `petaboard-${getTodayISO()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('CSVファイルを書き出しました');
+  });
+
+  exportPdfBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    closeLinkMenu();
+    setTimeout(() => { window.print(); }, 80);
   });
 
   exportBtn.addEventListener('click', () => {
@@ -3171,6 +4281,142 @@
       });
     });
     return out.sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  function setLinkMode(on) {
+    linkMode = Boolean(on);
+    linkFirstId = null;
+    closeLinkMenu();
+    if (linkModeBtn) {
+      linkModeBtn.classList.toggle('active', linkMode);
+      linkModeBtn.innerHTML = linkMode
+        ? '<span>✕</span><span class="btn-label-hide-sm">キャンセル</span>'
+        : '<span>🔗</span><span class="btn-label-hide-sm">関連付け</span>';
+    }
+    notesLayer.querySelectorAll('.note.link-pick-first').forEach((el) => el.classList.remove('link-pick-first'));
+    if (linkMode) showToast('関連付けたい1つ目のタスクをタップ');
+  }
+
+  function closeLinkMenu() {
+    activeLinkMenuId = null;
+    if (linkMenuPop) linkMenuPop.classList.remove('open');
+    if (customLinksSvg) {
+      customLinksSvg.querySelectorAll('.selected').forEach((el) => el.classList.remove('selected'));
+    }
+  }
+
+  function openLinkMenu(link, clientX, clientY) {
+    activeLinkMenuId = link.id;
+    const a = notes.find((n) => n.id === link.fromId);
+    const b = notes.find((n) => n.id === link.toId);
+    const ta = a ? (a.text || '無題').replace(/\n/g, ' ').trim().slice(0, 10) : '削除済み';
+    const tb = b ? (b.text || '無題').replace(/\n/g, ' ').trim().slice(0, 10) : '削除済み';
+    linkMenuTitle.textContent = `${ta} ⇄ ${tb}`;
+    linkMenuPop.classList.add('open');
+
+    const pad = 12;
+    const popW = linkMenuPop.offsetWidth || 180;
+    const popH = linkMenuPop.offsetHeight || 84;
+    const x = clamp(clientX - popW / 2, pad, window.innerWidth - popW - pad);
+    const y = clamp(clientY + 10, pad, window.innerHeight - popH - pad);
+    linkMenuPop.style.left = `${x}px`;
+    linkMenuPop.style.top = `${y}px`;
+    renderCustomLinks(getPeriodDays());
+  }
+
+  function handleLinkPick(note) {
+    if (!linkFirstId) {
+      linkFirstId = note.id;
+      notesLayer.querySelectorAll('.note.link-pick-first').forEach((el) => el.classList.remove('link-pick-first'));
+      const firstEl = notesLayer.querySelector(`.note[data-id="${note.id}"]`);
+      if (firstEl) firstEl.classList.add('link-pick-first');
+      showToast('2つ目のタスクをタップ');
+      return;
+    }
+    if (linkFirstId === note.id) {
+      linkFirstId = null;
+      notesLayer.querySelectorAll('.note.link-pick-first').forEach((el) => el.classList.remove('link-pick-first'));
+      showToast('1つ目の選択を解除しました');
+      return;
+    }
+    const exists = links.some(
+      (l) =>
+        (l.fromId === linkFirstId && l.toId === note.id) ||
+        (l.fromId === note.id && l.toId === linkFirstId)
+    );
+    if (exists) {
+      setLinkMode(false);
+      showToast('すでに関連付けされています');
+      return;
+    }
+    links.push({ id: makeId('l_'), fromId: linkFirstId, toId: note.id });
+    setLinkMode(false);
+    saveNotes();
+    render();
+    showToast('点線で関連付けました（線を押すと削除）');
+  }
+
+  function renderCustomLinks(days) {
+    if (!customLinksSvg) return;
+    // Prune links referencing deleted notes
+    const aliveIds = new Set(notes.map((n) => n.id));
+    links = links.filter((l) => aliveIds.has(l.fromId) && aliveIds.has(l.toId));
+
+    const w = days.length * colWidth;
+    const h = ROW_COUNT * rowHeight;
+    customLinksSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    customLinksSvg.setAttribute('width', String(w));
+    customLinksSvg.setAttribute('height', String(h));
+    customLinksSvg.innerHTML = '';
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    links.forEach((link) => {
+      const aEl = notesLayer.querySelector(`.note[data-id="${link.fromId}"]`);
+      const bEl = notesLayer.querySelector(`.note[data-id="${link.toId}"]`);
+      if (!aEl || !bEl) return;
+
+      const ax = aEl.offsetLeft + aEl.offsetWidth / 2;
+      const ay = aEl.offsetTop + aEl.offsetHeight / 2;
+      const bx = bEl.offsetLeft + bEl.offsetWidth / 2;
+      const by = bEl.offsetTop + bEl.offsetHeight / 2;
+
+      const midX = (ax + bx) / 2;
+      const midY = (ay + by) / 2;
+      const curveOffset = Math.min(48, Math.max(18, Math.abs(by - ay) * 0.25));
+      const d = `M ${ax} ${ay} Q ${midX + (ax <= bx ? 0 : 0)} ${midY - curveOffset}, ${bx} ${by}`;
+      const isSel = activeLinkMenuId === link.id;
+
+      const hit = document.createElementNS(svgNS, 'path');
+      hit.setAttribute('d', d);
+      hit.setAttribute('class', 'custom-link-hit');
+      hit.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); });
+      hit.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (linkMode) return;
+        openLinkMenu(link, ev.clientX, ev.clientY);
+      });
+
+      const line = document.createElementNS(svgNS, 'path');
+      line.setAttribute('d', d);
+      line.setAttribute('class', `custom-link-line${isSel ? ' selected' : ''}`);
+
+      const dotA = document.createElementNS(svgNS, 'circle');
+      dotA.setAttribute('cx', String(ax));
+      dotA.setAttribute('cy', String(ay));
+      dotA.setAttribute('r', '4');
+      dotA.setAttribute('class', `custom-link-dot${isSel ? ' selected' : ''}`);
+
+      const dotB = document.createElementNS(svgNS, 'circle');
+      dotB.setAttribute('cx', String(bx));
+      dotB.setAttribute('cy', String(by));
+      dotB.setAttribute('r', '4');
+      dotB.setAttribute('class', `custom-link-dot${isSel ? ' selected' : ''}`);
+
+      customLinksSvg.appendChild(hit);
+      customLinksSvg.appendChild(line);
+      customLinksSvg.appendChild(dotA);
+      customLinksSvg.appendChild(dotB);
+    });
   }
 
   function renderEpicsLane(days) {
@@ -3340,6 +4586,10 @@
   let lastTapTime = 0;
 
   function handleNoteTap(note) {
+    if (linkMode) {
+      handleLinkPick(note);
+      return;
+    }
     selectedNoteId = note.id;
     render();
     const now = Date.now();
