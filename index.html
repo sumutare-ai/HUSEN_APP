@@ -487,6 +487,127 @@
   .note[data-color="blue"] .note-strip { background: var(--note-blue-top); }
   .note[data-color="lavender"] { background: var(--note-lavender-bg); color: var(--note-lavender-ink); }
   .note[data-color="lavender"] .note-strip { background: var(--note-lavender-top); }
+  .note[data-trouble="1"] {
+    background: #e5e7eb !important;
+    color: #1f2937 !important;
+    border: 1.5px solid #6b7280 !important;
+  }
+  .note[data-trouble="1"] .note-strip {
+    background: #9ca3af !important;
+    color: #111827;
+  }
+  .note[data-trouble="1"] .note-meta {
+    color: #111827;
+    font-weight: 800;
+  }
+  .note-delay-tail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-left: 1.5px dashed #4b5563;
+    background: linear-gradient(
+      to bottom,
+      rgba(107, 114, 128, 0.72) 0,
+      rgba(107, 114, 128, 0.72) 18px,
+      rgba(156, 163, 175, 0.56) 18px,
+      rgba(156, 163, 175, 0.56) 100%
+    );
+    border-radius: 0 7px 7px 0;
+  }
+  .note .note-strip,
+  .note .note-body,
+  .note .done-stamp,
+  .note .resize-handle {
+    position: relative;
+    z-index: 2;
+  }
+  .note .note-strip { position: relative; }
+  .note .resize-handle { position: absolute; z-index: 4; }
+  .note .done-stamp { position: absolute; z-index: 3; }
+  .detail-card[data-trouble="1"] {
+    background: #f3f4f6;
+    border-left-color: #4b5563 !important;
+  }
+  .detail-card[data-trouble="1"] .detail-role {
+    background: #374151;
+    color: #f9fafb;
+  }
+  .trouble-box {
+    border: 1px solid #cbd5e1;
+    background: #f3f4f6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .trouble-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+    cursor: pointer;
+  }
+  .trouble-toggle-row input {
+    width: 17px;
+    height: 17px;
+    accent-color: #4b5563;
+    cursor: pointer;
+  }
+  .trouble-delay-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 2px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .trouble-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trouble-radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #9ca3af;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    cursor: pointer;
+  }
+  .trouble-radio-pill input { accent-color: #374151; margin: 0; }
+  .trouble-days-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .trouble-days-row input[type="number"] {
+    width: 68px;
+    padding: 5px 8px;
+    border: 1px solid #9ca3af;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    background: #fff;
+  }
+  .trouble-hint {
+    font-size: 11px;
+    color: #4b5563;
+    line-height: 1.4;
+  }
 
   .note-strip {
     height: 22px; display: flex; align-items: center; justify-content: space-between;
@@ -606,14 +727,20 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: var(--surface); border-radius: 18px; width: 100%; max-width: 400px;
+    background: var(--surface); border-radius: 18px; width: 100%; max-width: 420px;
+    max-height: calc(100dvh - 28px);
+    display: flex; flex-direction: column;
     box-shadow: 0 24px 60px rgba(44, 40, 37, 0.28); overflow: hidden;
     animation: popIn 0.16s ease-out;
   }
+  #noteForm {
+    display: flex; flex-direction: column;
+    min-height: 0; flex: 1 1 auto; overflow: hidden;
+  }
   @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 9px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
   .modal-title { font-size: 15px; font-weight: 700; }
-  .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
+  .modal-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
   .field { min-width: 0; }
   .field-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 10px; align-items: end; }
   .field label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; }
@@ -685,7 +812,8 @@
     box-shadow: 0 2px 6px rgba(214, 50, 50, 0.25);
   }
   .btn-delete-parent:hover { background: #b92626; border-color: #b92626; }
-  .modal-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 16px; border-top: 1px solid var(--line); gap: 8px; }
+  .modal-foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 12px; border-top: 1px solid var(--line); gap: 8px; flex-shrink: 0; background: var(--surface); }
+  .parent-action-zone { flex-shrink: 0; }
   .modal-foot-right { display: flex; gap: 8px; }
   .btn-danger { color: #c94747; border-color: #f0c2c2; background: #fff6f6; }
   .btn-danger:hover { background: #ffe8e8; }
@@ -1830,7 +1958,32 @@
           <select id="noteRow" required></select>
         </div>
 
-        <div class="field">
+        <div class="trouble-box" id="troubleBox">
+          <label class="trouble-toggle-row">
+            <input type="checkbox" id="noteIsTrouble">
+            <span>⚠ トラブルとして記録する（グレー付箋）</span>
+          </label>
+          <div class="trouble-delay-panel" id="troubleDelayPanel" style="display: none;">
+            <div class="trouble-radio-row">
+              <label class="trouble-radio-pill">
+                <input type="radio" name="troubleMode" id="troubleModeNone" value="none" checked>
+                <span>遅延なし（記録のみ）</span>
+              </label>
+              <label class="trouble-radio-pill">
+                <input type="radio" name="troubleMode" id="troubleModeDelay" value="delay">
+                <span>遅延あり（後ろ倒し）</span>
+              </label>
+            </div>
+            <div class="trouble-days-row" id="troubleDaysRow" style="display: none;">
+              <span>後ろ倒し日数：</span>
+              <input type="number" id="noteTroubleDays" min="1" max="31" value="1">
+              <span>日</span>
+            </div>
+            <div class="trouble-hint">※ 同じ親グループ内のトラブル開始日以降のタスクを自動で後ろ倒しにします（親の終了日も延長）。</div>
+          </div>
+        </div>
+
+        <div class="field" id="colorFieldWrap">
           <label>付箋の色<span id="colorGroupNote" style="font-weight:500;color:var(--accent);display:none;">グループ全体の色が変わります</span></label>
           <div class="color-picker" id="colorPicker">
             <button type="button" class="swatch-btn selected" data-color="yellow" style="background: var(--note-yellow-bg)" aria-label="イエロー"></button>
@@ -2077,6 +2230,12 @@
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(y, m - 1, d);
   }
+  function daysDiff(isoA, isoB) {
+    const a = new Date(isoA + 'T00:00:00').getTime();
+    const b = new Date(isoB + 'T00:00:00').getTime();
+    return Math.round((b - a) / 86400000);
+  }
+
   function addDays(iso, delta) {
     const dt = parseISO(iso);
     dt.setDate(dt.getDate() + delta);
@@ -2376,6 +2535,10 @@
         span,
         color: COLORS.includes(raw.color) ? raw.color : 'yellow',
         done: Boolean(raw.done),
+        isTrouble: Boolean(raw.isTrouble),
+        troubleDelay: Math.max(0, Math.round(Number(raw.troubleDelay) || 0)),
+        appliedDelay: Math.max(0, Math.round(Number(raw.appliedDelay) || 0)),
+        delayTail: Math.max(0, Math.round(Number(raw.delayTail) || 0)),
         groupId: raw.groupId || null,
         depth: Number.isFinite(raw.depth) ? clamp(Math.floor(raw.depth), 0, MAX_TASK_DEPTH) : 0,
         row: typeof raw.row === 'number'
@@ -3132,14 +3295,23 @@
     card.className = 'detail-card';
     card.dataset.noteId = note.id;
     card.dataset.color = note.color || 'yellow';
-    card.style.borderLeftColor = COLOR_LINE_VAR[note.color] || '#e06d3b';
+    if (note.isTrouble) {
+      card.dataset.trouble = '1';
+      card.style.borderLeftColor = '#4b5563';
+    } else {
+      card.style.borderLeftColor = COLOR_LINE_VAR[note.color] || '#e06d3b';
+    }
 
     const head = document.createElement('div');
     head.className = 'detail-card-head';
 
     const role = document.createElement('span');
     role.className = 'detail-role';
-    role.textContent = roleLabel;
+    if (note.isTrouble) {
+      role.textContent = note.troubleDelay > 0 ? `⚠ トラブル +${note.troubleDelay}日` : '⚠ トラブル（遅延なし）';
+    } else {
+      role.textContent = roleLabel;
+    }
 
     const title = document.createElement('span');
     title.className = 'detail-title';
@@ -3180,6 +3352,9 @@
       const oldGroupId = note.groupId;
       const removedRow = notes[idx].row;
       const shortTitle = (note.text || '').replace(/\n/g, ' ').trim().slice(0, 12);
+      if (notes[idx].isTrouble && notes[idx].appliedDelay > 0) {
+        applyTroubleDelayDelta(notes[idx], 0, notes[idx].appliedDelay, notes[idx].date);
+      }
       notes.splice(idx, 1);
       collapseRowIfEmpty(removedRow);
       cleanupSingletonGroups();
@@ -3512,11 +3687,31 @@
       ].filter(Boolean).join(' ');
       el.dataset.id = n.id;
       el.dataset.color = n.color || 'yellow';
+      if (n.isTrouble) el.dataset.trouble = '1';
       el.style.left = `calc(${slice.startIdx} * var(--col-w) + ${5 + childIndentPx}px)`;
       if (isChild) el.style.setProperty('--child-indent', `${childIndentPx}px`);
       el.style.top = `calc(${row} * var(--row-h) + ${rowHeight < 28 ? 2 : 4}px)`;
       el.style.setProperty('--visible-span', String(slice.visSpan));
       el.style.setProperty('--rot', `${hashRotation(n)}deg`);
+
+      const tailDays = (!n.isTrouble && Number(n.delayTail) > 0) ? Math.min(getNoteSpan(n) - 1, Number(n.delayTail)) : 0;
+      if (tailDays > 0) {
+        const tailStartISO = addDays(getNoteEnd(n), -(tailDays - 1));
+        const visStartISO = days[slice.startIdx].iso;
+        const visEndISO = days[slice.startIdx + slice.visSpan - 1].iso;
+        if (tailStartISO <= visEndISO) {
+          const effTailStart = tailStartISO < visStartISO ? visStartISO : tailStartISO;
+          const tailOffsetCols = Math.max(0, daysDiff(visStartISO, effTailStart));
+          const tailCols = Math.max(0, slice.visSpan - tailOffsetCols);
+          if (tailCols > 0) {
+            const tailEl = document.createElement('div');
+            tailEl.className = 'note-delay-tail';
+            tailEl.style.left = `${(tailOffsetCols / slice.visSpan) * 100}%`;
+            if (tailOffsetCols === 0) tailEl.style.borderLeft = 'none';
+            el.appendChild(tailEl);
+          }
+        }
+      }
 
       const strip = document.createElement('div');
       strip.className = 'note-strip';
@@ -3526,6 +3721,9 @@
       const DEPTH_BADGES = ['親', '１', '２', '３', '４', '５', '６', '７', '８'];
       const parts = [];
       if (n.groupId) parts.push(DEPTH_BADGES[clamp(noteDepth, 0, MAX_TASK_DEPTH)] || String(noteDepth));
+      if (n.isTrouble) {
+        parts.push(n.troubleDelay > 0 ? `⚠トラブル+${n.troubleDelay}日` : '⚠トラブル');
+      }
       meta.textContent = parts.join(' ');
       strip.appendChild(meta);
 
@@ -3592,6 +3790,7 @@
     let nextDate = origDate;
     let nextSpan = origSpan;
 
+    let resizeTroubleOrigDelay = 0, resizeGroupBase = null;
     handle.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
       if (pinchActive) return;
@@ -3602,6 +3801,16 @@
       origEnd = getNoteEnd(note);
       nextDate = origDate;
       nextSpan = origSpan;
+      resizeTroubleOrigDelay = note.isTrouble ? Math.max(0, Number(note.appliedDelay) || 0) : 0;
+      resizeGroupBase = (note.isTrouble && note.groupId)
+        ? getGroupMembers(note.groupId).map((m) => ({
+            id: m.id,
+            date: m.date,
+            span: getNoteSpan(m),
+            delayTail: Number(m.delayTail) || 0,
+            appliedDelay: Number(m.appliedDelay) || 0
+          }))
+        : null;
       el.classList.add('resizing');
       dropCell.classList.add('visible');
       try { handle.setPointerCapture(pointerId); } catch (_) {}
@@ -3646,9 +3855,77 @@
         dropCell.style.width = `${slice.visSpan * colWidth}px`;
         dropCell.style.height = `${rowHeight}px`;
         const endISO = addDays(nextDate, nextSpan - 1);
-        dropBadge.textContent = nextSpan > 1
-          ? `${formatShortDate(nextDate)}〜${formatShortDate(endISO)}（${nextSpan}日間）`
-          : `${formatShortDate(nextDate)}（1日）`;
+        if (note.isTrouble) {
+          const prevD = Math.max(0, nextSpan - 1);
+          dropBadge.textContent = prevD > 0
+            ? `⚠ トラブル +${prevD}日（${nextSpan}日間）`
+            : `⚠ トラブル 遅延なし（1日）`;
+        } else {
+          dropBadge.textContent = nextSpan > 1
+            ? `${formatShortDate(nextDate)}〜${formatShortDate(endISO)}（${nextSpan}日間）`
+            : `${formatShortDate(nextDate)}（1日）`;
+        }
+
+        // Real-time GUI sync for Trouble note resize -> expand/shrink ancestors & grey tails live
+        if (note.isTrouble && resizeGroupBase) {
+          const baseMap = new Map(resizeGroupBase.map((b) => [b.id, b]));
+          getGroupMembers(note.groupId).forEach((m) => {
+            const b = baseMap.get(m.id);
+            if (!b) return;
+            m.date = b.date;
+            m.span = b.span;
+            m.delayTail = b.delayTail;
+            m.appliedDelay = b.appliedDelay;
+          });
+          note.date = nextDate;
+          note.span = nextSpan;
+          const previewDelay = Math.max(0, nextSpan - 1);
+          note.troubleDelay = previewDelay;
+          applyTroubleDelayDelta(note, previewDelay, resizeTroubleOrigDelay, origDate);
+
+          // Update DOM elements of affected group members live without full re-render
+          const visStartISO = days[0].iso;
+          const visEndISO = days[days.length - 1].iso;
+          getGroupMembers(note.groupId).forEach((m) => {
+            if (m.id === note.id) {
+              const metaEl = el.querySelector('.note-meta');
+              if (metaEl) {
+                const depthBadge = note.groupId ? (['親','１','２','３','４','５','６','７','８'][clamp(note.depth || 0, 0, MAX_TASK_DEPTH)] || '') : '';
+                metaEl.textContent = [depthBadge, previewDelay > 0 ? `⚠トラブル+${previewDelay}日` : '⚠トラブル'].filter(Boolean).join(' ');
+              }
+              return;
+            }
+            const mEl = canvasArea.querySelector(`.note[data-id="${m.id}"]`);
+            if (!mEl) return;
+            const mSlice = getVisibleSlice(m, days);
+            if (!mSlice) return;
+            const indent = Number(getComputedStyle(mEl).getPropertyValue('--child-indent').replace('px','')) || 0;
+            mEl.style.left = `calc(${mSlice.startIdx} * var(--col-w) + ${5 + indent}px)`;
+            mEl.style.setProperty('--visible-span', String(mSlice.visSpan));
+            let tailEl = mEl.querySelector('.note-delay-tail');
+            const tDays = (!m.isTrouble && Number(m.delayTail) > 0) ? Math.min(getNoteSpan(m) - 1, Number(m.delayTail)) : 0;
+            if (tDays > 0) {
+              const tailStartISO = addDays(getNoteEnd(m), -(tDays - 1));
+              const sliceStartISO = days[mSlice.startIdx].iso;
+              const sliceEndISO = days[mSlice.startIdx + mSlice.visSpan - 1].iso;
+              if (tailStartISO <= sliceEndISO) {
+                const effStart = tailStartISO < sliceStartISO ? sliceStartISO : tailStartISO;
+                const offsetCols = Math.max(0, daysDiff(sliceStartISO, effStart));
+                if (!tailEl) {
+                  tailEl = document.createElement('div');
+                  tailEl.className = 'note-delay-tail';
+                  mEl.insertBefore(tailEl, mEl.firstChild);
+                }
+                tailEl.style.left = `${(offsetCols / mSlice.visSpan) * 100}%`;
+                tailEl.style.borderLeft = offsetCols === 0 ? 'none' : '';
+              } else if (tailEl) {
+                tailEl.remove();
+              }
+            } else if (tailEl) {
+              tailEl.remove();
+            }
+          });
+        }
       }
     });
 
@@ -3660,13 +3937,35 @@
       el.classList.remove('resizing');
       dropCell.classList.remove('visible');
 
+      if (note.isTrouble && resizeGroupBase) {
+        const baseMap = new Map(resizeGroupBase.map((b) => [b.id, b]));
+        getGroupMembers(note.groupId).forEach((m) => {
+          const b = baseMap.get(m.id);
+          if (!b) return;
+          m.date = b.date;
+          m.span = b.span;
+          m.delayTail = b.delayTail;
+          m.appliedDelay = b.appliedDelay;
+        });
+      }
+
       if (nextDate !== origDate || nextSpan !== origSpan) {
         pushHistory();
         note.date = nextDate;
         note.span = nextSpan;
+        if (note.isTrouble) {
+          const nextDelay = Math.max(0, nextSpan - 1);
+          note.troubleDelay = nextDelay;
+          if (note.groupId) {
+            applyTroubleDelayDelta(note, nextDelay, resizeTroubleOrigDelay, origDate);
+          } else {
+            note.appliedDelay = nextDelay;
+          }
+        }
         if (note.groupId) sortGroupByDate(note.groupId);
         saveNotes();
       }
+      resizeGroupBase = null;
       render();
     }
 
@@ -4261,6 +4560,12 @@
   function openCreateModal(presetDate, presetRow) {
     editingId = null;
     modalTitle.textContent = '付箋を貼る';
+    if (noteIsTrouble) {
+      noteIsTrouble.checked = false;
+      troubleModeNone.checked = true;
+      noteTroubleDays.value = '1';
+      syncTroubleUI();
+    }
     noteText.value = '';
     noteMemo.value = '';
     const days = getPeriodDays();
@@ -4342,6 +4647,102 @@
     openEditModal(child, true, parentNote);
   }
 
+  const noteIsTrouble = document.getElementById('noteIsTrouble');
+  const troubleDelayPanel = document.getElementById('troubleDelayPanel');
+  const troubleModeNone = document.getElementById('troubleModeNone');
+  const troubleModeDelay = document.getElementById('troubleModeDelay');
+  const troubleDaysRow = document.getElementById('troubleDaysRow');
+  const noteTroubleDays = document.getElementById('noteTroubleDays');
+  const colorFieldWrap = document.getElementById('colorFieldWrap');
+
+  function syncSpanFromTroubleDays() {
+    if (!noteIsTrouble || !noteIsTrouble.checked) return;
+    if (!troubleModeDelay || !troubleModeDelay.checked) return;
+    const d = clamp(Math.round(Number(noteTroubleDays.value) || 0), 0, 30);
+    if (d > 0) {
+      noteSpan.value = String(clamp(d + 1, 1, MAX_SPAN));
+    }
+  }
+  function syncTroubleUI() {
+    const isT = Boolean(noteIsTrouble && noteIsTrouble.checked);
+    if (troubleDelayPanel) troubleDelayPanel.style.display = isT ? 'flex' : 'none';
+    const hasDelay = isT && troubleModeDelay && troubleModeDelay.checked;
+    if (troubleDaysRow) troubleDaysRow.style.display = hasDelay ? 'flex' : 'none';
+    if (colorFieldWrap) colorFieldWrap.style.opacity = isT ? '0.45' : '1';
+    if (hasDelay) syncSpanFromTroubleDays();
+  }
+  if (noteIsTrouble) noteIsTrouble.addEventListener('change', syncTroubleUI);
+  if (troubleModeNone) troubleModeNone.addEventListener('change', syncTroubleUI);
+  if (troubleModeDelay) troubleModeDelay.addEventListener('change', syncTroubleUI);
+  if (noteTroubleDays) noteTroubleDays.addEventListener('input', syncSpanFromTroubleDays);
+  if (noteTroubleDays) noteTroubleDays.addEventListener('change', syncSpanFromTroubleDays);
+
+  function getDirectAncestors(targetNote) {
+    if (!targetNote || !targetNote.groupId) return [];
+    const members = getGroupMembers(targetNote.groupId)
+      .slice()
+      .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
+    const parent = members[0];
+    if (!parent || parent.id === targetNote.id) return [];
+    const myDepth = getTaskDepth(targetNote, parent.id);
+    const ancestors = [];
+    let needDepth = myDepth - 1;
+    // Walk backward from targetNote's row to collect every direct upper-hierarchy ancestor up to parent
+    const myIdx = members.findIndex((m) => m.id === targetNote.id);
+    for (let i = myIdx - 1; i >= 0 && needDepth >= 0; i -= 1) {
+      const cand = members[i];
+      const d = getTaskDepth(cand, parent.id);
+      if (d === needDepth) {
+        ancestors.push(cand);
+        needDepth -= 1;
+      }
+    }
+    if (!ancestors.some((a) => a.id === parent.id)) {
+      ancestors.push(parent);
+    }
+    return ancestors;
+  }
+
+  function applyTroubleDelayDelta(troubleNote, newDelay, prevDelay, pivotISO) {
+    const delta = Math.round((newDelay || 0) - (prevDelay || 0));
+    troubleNote.appliedDelay = Math.max(0, Math.round(newDelay || 0));
+    if (delta === 0 || !troubleNote.groupId) return 0;
+    const members = getGroupMembers(troubleNote.groupId);
+    const ancestors = getDirectAncestors(troubleNote);
+    const ancestorIds = new Set(ancestors.map((a) => a.id));
+    const pivot = pivotISO || troubleNote.date;
+    let shiftedCount = 0;
+
+    // 1) Extend every direct ancestor (immediate upper task + ... + root parent) and color the extended tail grey
+    ancestors.forEach((anc) => {
+      const prevSpan = getNoteSpan(anc);
+      const nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+      if (nextSpan !== prevSpan) {
+        anc.span = nextSpan;
+        anc.delayTail = clamp((Number(anc.delayTail) || 0) + delta, 0, Math.max(0, nextSpan - 1));
+        shiftedCount += 1;
+      }
+    });
+
+    // 2) Shift/extend other sibling/descendant tasks in the same group on or after the trouble start date
+    members.forEach((m) => {
+      if (m.id === troubleNote.id || ancestorIds.has(m.id)) return;
+      if (m.date >= pivot) {
+        m.date = addDays(m.date, delta);
+        shiftedCount += 1;
+      } else if (getNoteEnd(m) >= pivot) {
+        const prevSpan = getNoteSpan(m);
+        const nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+        if (nextSpan !== prevSpan) {
+          m.span = nextSpan;
+          m.delayTail = clamp((Number(m.delayTail) || 0) + delta, 0, Math.max(0, nextSpan - 1));
+          shiftedCount += 1;
+        }
+      }
+    });
+    return shiftedCount;
+  }
+
   function openEditModal(note, isNewChild = false, parentNote = null) {
     editingId = note.id;
     modalTitle.textContent = isNewChild
@@ -4353,6 +4754,18 @@
     noteSpan.value = String(getNoteSpan(note));
     noteRow.value = String(clamp(note.row, 0, ROW_COUNT - 1));
     setColorSelection(note.color);
+    if (noteIsTrouble) {
+      noteIsTrouble.checked = Boolean(note.isTrouble);
+      const d = Math.max(0, Math.round(Number(note.troubleDelay) || 0));
+      if (d > 0) {
+        troubleModeDelay.checked = true;
+        noteTroubleDays.value = String(d);
+      } else {
+        troubleModeNone.checked = true;
+        noteTroubleDays.value = '1';
+      }
+      syncTroubleUI();
+    }
     if (isNewChild && parentNote) {
       // Child creation screen: hide irrelevant edit-only controls and show a clear separate delete button for the tapped parent note
       doneToggleWrap.style.display = 'none';
@@ -4537,25 +4950,56 @@
         target.row = assignedRow;
         target.priority = rowToPriority(assignedRow);
         target.done = noteDone.checked;
+        const prevAppliedDelay = Math.max(0, Math.round(Number(target.appliedDelay) || 0));
+        const prevDateForPivot = target.date;
+        const wantTrouble = Boolean(noteIsTrouble && noteIsTrouble.checked);
+        const wantDelay = (wantTrouble && troubleModeDelay && troubleModeDelay.checked)
+          ? clamp(Math.round(Number(noteTroubleDays.value) || 1), 1, 31)
+          : 0;
+        target.isTrouble = wantTrouble;
+        target.troubleDelay = wantDelay;
+        if (wantTrouble && wantDelay > 0) {
+          target.span = clamp(wantDelay + 1, 1, MAX_SPAN);
+        }
         if (target.groupId) {
-          notes.forEach((n) => { if (n.groupId === target.groupId) n.color = selectedColor; });
+          if (!wantTrouble) {
+            notes.forEach((n) => { if (n.groupId === target.groupId && !n.isTrouble) n.color = selectedColor; });
+          }
+          const shifted = applyTroubleDelayDelta(target, wantDelay, prevAppliedDelay, prevDateForPivot);
           sortGroupByDate(target.groupId);
+          target._lastShifted = shifted;
         } else {
           target.color = selectedColor;
+          target.appliedDelay = wantDelay;
+          target._lastShifted = 0;
         }
       }
-      showToast(assignedRow !== requestedRow ? '空き行にずらして更新しました' : '付箋を更新しました');
+      const shiftedN = (notes.find((n) => n.id === editingId) || {})._lastShifted || 0;
+      if (shiftedN > 0) {
+        const tDelay = (notes.find((n) => n.id === editingId) || {}).troubleDelay || 0;
+        showToast(tDelay > 0 ? `トラブルを記録し、グループ内の${shiftedN}件を後ろ倒しにしました` : `トラブル変更に伴い、グループ内の${shiftedN}件を調整しました`);
+      } else {
+        showToast(assignedRow !== requestedRow ? '空き行にずらして更新しました' : '付箋を更新しました');
+      }
     } else {
       pushHistory();
       const newId = makeId('n_');
       selectedNoteId = newId;
+      const newIsT = Boolean(noteIsTrouble && noteIsTrouble.checked);
+      const newDelay = (newIsT && troubleModeDelay && troubleModeDelay.checked)
+        ? clamp(Math.round(Number(noteTroubleDays.value) || 1), 1, 31)
+        : 0;
+      const finalCreateSpan = (newIsT && newDelay > 0) ? clamp(newDelay + 1, 1, MAX_SPAN) : span;
       notes.push({
         id: newId,
-        text, memo, date, span,
+        text, memo, date, span: finalCreateSpan,
         row: assignedRow,
         priority: rowToPriority(assignedRow),
         color: selectedColor,
         groupId: null,
+        isTrouble: newIsT,
+        troubleDelay: newDelay,
+        appliedDelay: newDelay,
         done: false
       });
       showToast(assignedRow !== requestedRow ? '空き行にずらして貼りました' : '付箋を貼りました');
@@ -4626,6 +5070,9 @@
     pushHistory();
     lastDeletedSnapshot = { notes: notes.map((n) => ({ ...n })) };
     const removedRow = notes[idx].row;
+    if (notes[idx].isTrouble && notes[idx].appliedDelay > 0) {
+      applyTroubleDelayDelta(notes[idx], 0, notes[idx].appliedDelay, notes[idx].date);
+    }
     notes.splice(idx, 1);
     collapseRowIfEmpty(removedRow);
     cleanupSingletonGroups();
