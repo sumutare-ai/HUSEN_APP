@@ -4,12 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#f8f6f2">
-<meta name="theme-color" content="#f8f6f2">
-<link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="半月ボード">
 <title>ペタッと半月ボード — 日付×重要度の付箋アプリ</title>
 <style>
   :root {
@@ -1537,11 +1531,61 @@
   }
 
   @media (max-width: 680px) {
-    .toolbar { padding: 8px 10px; gap: 6px; }
+    .toolbar {
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      gap: 6px 8px;
+      align-items: center;
+    }
+    .brand {
+      gap: 6px;
+      flex: 0 1 auto;
+    }
+    .brand-icon { width: 24px; height: 24px; }
     .brand-title { display: none; }
-    .period-label { font-size: 12px; min-width: 104px; padding: 0 4px; }
+    .page-tabs { gap: 2px; }
+    .page-tab-btn { padding: 5px 9px; font-size: 12px; }
+    .period-nav {
+      margin-left: auto;
+      padding: 2px;
+      gap: 2px;
+    }
+    .period-nav .icon-btn { width: 28px; height: 28px; font-size: 14px; }
+    .period-label {
+      font-size: 12px;
+      min-width: 96px;
+      padding: 0 4px;
+    }
+    .toolbar-actions {
+      width: 100%;
+      justify-content: space-between;
+      gap: 5px;
+      padding-top: 2px;
+    }
+    .toolbar-actions .btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+      justify-content: center;
+      flex: 1 1 auto;
+    }
+    .toolbar-actions .menu-wrap { flex: 0 0 auto; }
+    .toolbar-actions .btn-ghost {
+      min-width: 36px;
+      padding: 6px 8px;
+    }
     .btn-label-hide-sm { display: none; }
+    .toolbar-actions #addEpicBtn .btn-label-hide-sm {
+      display: inline;
+      font-size: 11px;
+    }
     .btn-today { padding: 6px 9px; font-size: 12px; }
+    .menu-pop { right: 0; left: auto; max-width: calc(100vw - 16px); }
+    .subbar {
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      gap: 4px 8px;
+    }
     .hint-desktop { display: none; }
   }
 </style>
@@ -5324,13 +5368,6 @@
     playPendingReveal();
     showToast(`${targets.length}件を線表に親タスクとして追加しました`);
   });
-
-  // Register Service Worker for offline PWA use
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
 
   // Init
   if (isExpired()) {
