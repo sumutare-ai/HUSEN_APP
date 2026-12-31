@@ -1591,6 +1591,7 @@
           <button class="menu-item" id="importBtn">📤 バックアップ読込 (JSON)</button>
           <div class="menu-sep"></div>
           <button class="menu-item" id="toggleDoneBtn">👁 「済」を非表示にする</button>
+          <button class="menu-item" id="compactRowsBtn">⤒ 空行を詰める</button>
           <div class="menu-sep"></div>
           <button class="menu-item danger" id="clearPeriodBtn">🗑 この期間の付箋を削除</button>
         </div>
@@ -1608,7 +1609,7 @@
       <button class="color-dot-btn" data-filter="lavender" style="background: var(--note-lavender-bg)" title="ラベンダー"></button>
     </div>
     <div class="status-info">
-      <span class="hint-desktop">空セルはダブルタップで作成 ／ 付箋1回タップで子付箋</span>
+      <span class="hint-desktop">空セル・付箋はダブルタップで作成 ／ 編集は左の「編集」ボタン</span>
       <div class="zoom-control" title="列幅（横ピンチでも調整可）">
         <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="列幅を狭く">−</button>
         <span class="zoom-readout" id="zoomReadout">↔76</span>
@@ -1904,6 +1905,7 @@
   const menuBtn = document.getElementById('menuBtn');
   const menuPop = document.getElementById('menuPop');
   const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const compactRowsBtn = document.getElementById('compactRowsBtn');
   const exportPdfBtn = document.getElementById('exportPdfBtn');
   const exportBtn = document.getElementById('exportBtn');
   const importBtn = document.getElementById('importBtn');
@@ -2087,6 +2089,44 @@
 
   // Group helpers
   function getGroupMembers(groupId) { return groupId ? notes.filter((n) => n.groupId === groupId) : []; }
+
+  function compactEmptyRows(silent = false) {
+    if (!notes.length) {
+      if (!silent) showToast('空の行はありませんでした');
+      return false;
+    }
+    const usedRows = [...new Set(notes.map((n) => (typeof n.row === 'number' ? n.row : 0)))].sort((a, b) => a - b);
+    const changed = usedRows.some((oldR, idx) => oldR !== idx);
+    if (!changed) {
+      if (!silent) showToast('空の行はありませんでした');
+      return false;
+    }
+    const beforeTops = new Map();
+    if (!silent) {
+      notesLayer.querySelectorAll('.note[data-id]').forEach((el) => {
+        beforeTops.set(el.dataset.id, el.getBoundingClientRect().top);
+      });
+      pushHistory();
+    }
+    const rowMap = new Map();
+    usedRows.forEach((oldR, idx) => rowMap.set(oldR, idx));
+    notes.forEach((n) => {
+      const r = typeof n.row === 'number' ? n.row : 0;
+      n.row = rowMap.has(r) ? rowMap.get(r) : 0;
+      n.priority = rowToPriority(n.row);
+    });
+    ROW_COUNT = Math.max(1, usedRows.length + 1);
+    if (!silent) {
+      buildRows();
+      saveNotes();
+      render();
+      animateNotesFlip(beforeTops);
+      showToast('空行を削除して上に詰めました');
+    } else {
+      saveNotes();
+    }
+    return true;
+  }
 
   function collapseRowIfEmpty(removedRow) {
     if (typeof removedRow !== 'number') return;
@@ -3275,24 +3315,6 @@
       tag.textContent = `🔗 ${items.length}枚`;
       box.appendChild(tag);
       groupBoxesLayer.appendChild(box);
-      for (let i = 0; i < items.length - 1; i++) {
-        const a = items[i];
-        const b = items[i + 1];
-        const x1 = (a.slice.startIdx + a.slice.visSpan / 2) * colWidth;
-        const y1 = (a.note.row + 0.5) * rowH;
-        const x2 = (b.slice.startIdx + b.slice.visSpan / 2) * colWidth;
-        const y2 = (b.note.row + 0.5) * rowH;
-
-        const path = document.createElementNS(svgNS, 'path');
-        const mx = (x1 + x2) / 2;
-        path.setAttribute('d', `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', stroke);
-        path.setAttribute('stroke-width', '2.2');
-        path.setAttribute('stroke-dasharray', '4 4');
-        path.setAttribute('stroke-opacity', '0.72');
-        groupLinksSvg.appendChild(path);
-      }
     });
   }
 
@@ -4597,6 +4619,11 @@
     showToast('CSVファイルを書き出しました');
   });
 
+  compactRowsBtn.addEventListener('click', () => {
+    menuPop.classList.remove('open');
+    compactEmptyRows(false);
+  });
+
   exportPdfBtn.addEventListener('click', () => {
     menuPop.classList.remove('open');
     closeLinkMenu();
@@ -5008,12 +5035,12 @@
     selectedNoteId = note.id;
     render();
     const now = Date.now();
-    if (lastTapNoteId === note.id && now - lastTapTime < 320) {
+    if (lastTapNoteId === note.id && now - lastTapTime < 400) {
       clearTimeout(tapTimer);
       tapTimer = null;
       lastTapNoteId = null;
       lastTapTime = 0;
-      openEditModal(note);
+      addChildNote(note);
       return;
     }
     lastTapNoteId = note.id;
@@ -5022,8 +5049,7 @@
     tapTimer = setTimeout(() => {
       tapTimer = null;
       lastTapNoteId = null;
-      addChildNote(note);
-    }, 320);
+    }, 400);
   }
 
   // Expiration check: unusable from 2027-02-01 00:00 JST onward
@@ -5314,6 +5340,7 @@
   buildRows();
   setPeriodToToday();
   if (!loadNotes()) seedSampleNotes();
+  compactEmptyRows(true);
   boardShell.addEventListener('scroll', scheduleCalloutLinks, { passive: true });
   document.getElementById('detailBar').addEventListener('scroll', scheduleCalloutLinks, { passive: true });
 
