@@ -392,6 +392,52 @@
 
   .grid-rows { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
   .grid-row { height: var(--row-h); border-bottom: 1px solid rgba(44, 40, 37, 0.08); }
+  .grid-row.divider-grid-row {
+    background: repeating-linear-gradient(-45deg, rgba(148,163,184,0.08), rgba(148,163,184,0.08) 6px, rgba(148,163,184,0.02) 6px, rgba(148,163,184,0.02) 12px);
+    border-top: 1px dashed rgba(100,116,139,0.45);
+    border-bottom: 1px dashed rgba(100,116,139,0.45);
+  }
+  .y-row-label.divider-row-label {
+    cursor: default;
+    color: #94a3b8;
+    font-size: 11px;
+    background: rgba(241,245,249,0.9);
+  }
+  .completed-divider-line {
+    position: absolute;
+    left: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .completed-divider-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px dashed rgba(100,116,139,0.45);
+  }
+  .completed-divider-pill {
+    position: sticky;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: rgba(241,245,249,0.96);
+    border: 1px solid rgba(100,116,139,0.45);
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.08);
+  }
+  .app.row-compact .completed-divider-pill { font-size: 10px; padding: 1px 10px; }
+  .app.row-tiny .completed-divider-pill { font-size: 9px; padding: 0 8px; }
   .grid-row.zone-sep { border-bottom: 1.5px dashed rgba(44, 40, 37, 0.18); }
 
   .group-boxes-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
@@ -998,7 +1044,7 @@
 
   /* Left Memo Panel (shows on empty left space on iPad/Desktop) */
   .detail-bar {
-    width: 236px;
+    width: 256px;
     flex-shrink: 0;
     background: var(--surface);
     border-right: 1px solid var(--line-strong);
@@ -1102,10 +1148,12 @@
   .detail-edit-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .detail-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin-top: 2px;
+    gap: 5px 6px;
+    margin-top: 4px;
+    min-width: 0;
   }
   .detail-move-btns {
     display: flex;
@@ -1178,9 +1226,13 @@
 
   .detail-right-btns {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 5px;
     margin-left: auto;
+    max-width: 100%;
+    min-width: 0;
   }
   .detail-move-btn {
     appearance: none;
@@ -1544,6 +1596,234 @@
       opacity 0.26s ease,
       visibility 0s linear 0.38s;
     will-change: transform, opacity;
+  }
+  .app.archive-mode .period-nav,
+  .app.archive-mode #undoBtn,
+  .app.archive-mode #todayBtn,
+  .app.archive-mode #linkModeBtn,
+  .app.archive-mode #rowLimitModeBtn,
+  .app.archive-mode #addEpicBtn,
+  .app.archive-mode #addNoteBtn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-10px);
+  }
+  .app.archive-mode .subbar,
+  .app.archive-mode .workspace {
+    transform: translateX(-32px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .app.archive-mode .callout-links-svg {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .archive-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56px;
+    bottom: 0;
+    z-index: 95;
+    background: var(--bg);
+    border-left: 1px solid var(--line-strong);
+    box-shadow: -12px 0 32px rgba(44, 40, 37, 0.16);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 18px 20px 32px;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      visibility 0s linear 0.36s;
+  }
+  .app.archive-mode .archive-page {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      visibility 0s linear 0s;
+  }
+  .archive-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .archive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .archive-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .archive-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+  .archive-empty {
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .archive-list { display: flex; flex-direction: column; gap: 12px; }
+  .archive-card {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-left: 5px solid #9ca3af;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(44, 40, 37, 0.05);
+  }
+  .archive-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .archive-card-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .archive-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2f6;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .archive-card-title { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .archive-card-meta { font-size: 11.5px; color: var(--ink-muted); white-space: nowrap; }
+  .archive-members {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    background: var(--bg);
+    border-radius: 9px;
+    border: 1px solid var(--line);
+  }
+  .archive-member {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .archive-member-role {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: #e5e7eb;
+    color: #374151;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .archive-member-role.is-trouble { background: #dc2626; color: #fff; }
+  .archive-member-role.is-after { background: #ea580c; color: #fff; }
+  .archive-member-date {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .archive-card-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .detail-archive-btn {
+    appearance: none;
+    border: 1px solid rgba(15, 118, 110, 0.35);
+    background: rgba(15, 118, 110, 0.08);
+    color: #0f766e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .detail-archive-btn:hover { background: rgba(15, 118, 110, 0.16); }
+  .page-tabs { flex-shrink: 0; }
+  .period-nav { flex-shrink: 0; }
+  @media (max-width: 1180px) {
+    .toolbar {
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      padding: 8px 12px;
+      align-items: center;
+    }
+    .brand {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+    .period-nav {
+      margin-left: auto;
+    }
+    .toolbar-actions {
+      width: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: nowrap;
+      padding-top: 2px;
+      border-top: 1px dashed rgba(44, 40, 37, 0.1);
+    }
+    .app.memo-mode .period-nav,
+    .app.memo-mode #undoBtn,
+    .app.memo-mode #todayBtn,
+    .app.memo-mode #linkModeBtn,
+    .app.memo-mode #rowLimitModeBtn,
+    .app.memo-mode #addEpicBtn,
+    .app.memo-mode #addNoteBtn,
+    .app.archive-mode .period-nav,
+    .app.archive-mode #undoBtn,
+    .app.archive-mode #todayBtn,
+    .app.archive-mode #linkModeBtn,
+    .app.archive-mode #rowLimitModeBtn,
+    .app.archive-mode #addEpicBtn,
+    .app.archive-mode #addNoteBtn {
+      display: none !important;
+    }
+    .app.memo-mode .toolbar-actions,
+    .app.archive-mode .toolbar-actions {
+      width: auto;
+      margin-left: auto;
+      border-top: none;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 680px) {
+    .app.archive-mode .period-nav,
+    .app.archive-mode #undoBtn,
+    .app.archive-mode #todayBtn,
+    .app.archive-mode #linkModeBtn,
+    .app.archive-mode #rowLimitModeBtn,
+    .app.archive-mode #addEpicBtn,
+    .app.archive-mode #addNoteBtn {
+      display: none !important;
+    }
+    .app.archive-mode .toolbar-actions { width: auto; margin-left: auto; padding-top: 0; }
+    .archive-page { padding: 12px 12px 28px; }
   }
   .app.memo-mode .memo-page {
     transform: translateX(0);
@@ -1931,6 +2211,7 @@
       <div class="page-tabs" role="tablist" aria-label="ページ切替">
         <button type="button" class="page-tab-btn active" id="tabBoardBtn" role="tab" aria-selected="true">ボード</button>
         <button type="button" class="page-tab-btn" id="tabMemoBtn" role="tab" aria-selected="false">📝 メモ</button>
+        <button type="button" class="page-tab-btn" id="tabArchiveBtn" role="tab" aria-selected="false">📦 完了</button>
       </div>
     </div>
 
@@ -1965,6 +2246,7 @@
           <button class="menu-item" id="importBtn">📤 バックアップ読込 (JSON)</button>
           <div class="menu-sep"></div>
           <button class="menu-item" id="toggleDoneBtn">👁 「済」を非表示にする</button>
+          <button class="menu-item" id="archiveDoneBtn">📦 「済」のタスクを完了ページへ移動</button>
           <button class="menu-item" id="compactRowsBtn">⤒ 空行を詰める</button>
           <div class="menu-sep"></div>
           <button class="menu-item danger" id="clearPeriodBtn">🗑 この期間の付箋を削除</button>
@@ -2037,7 +2319,19 @@
     </main>
     <svg class="callout-links-svg" id="calloutLinksSvg" aria-hidden="true"></svg>
   </div>
-  <section class="memo-page" id="memoPage" aria-label="メモページ">
+  <section class="archive-page" id="archivePage" aria-label="完了アーカイブ（閲覧専用）">
+    <div class="archive-inner">
+      <div class="archive-header">
+        <div>
+          <div class="archive-title">📦 完了アーカイブ（閲覧専用）</div>
+          <div class="archive-sub">終わった単体タスク・グループをここに移して、ボードを軽く保てます。編集・ドラッグはできません。</div>
+        </div>
+      </div>
+      <div id="archiveContent"></div>
+    </div>
+  </section>
+
+    <section class="memo-page" id="memoPage" aria-label="メモページ">
     <aside class="memo-sidebar">
       <div class="memo-sidebar-head">
         <span class="memo-sidebar-title">📝 メモ一覧</span>
@@ -2278,6 +2572,13 @@
   const appRoot = document.querySelector('.app');
   const tabBoardBtn = document.getElementById('tabBoardBtn');
   const tabMemoBtn = document.getElementById('tabMemoBtn');
+  const tabArchiveBtn = document.getElementById('tabArchiveBtn');
+  const archiveDoneBtn = document.getElementById('archiveDoneBtn');
+  const archivePage = document.getElementById('archivePage');
+  const archiveContent = document.getElementById('archiveContent');
+  const ARCHIVE_STORAGE_KEY = 'petaboard_archive_v1';
+  let archivedItems = [];
+  let completedDividerRow = null;
   const memoNewBtn = document.getElementById('memoNewBtn');
   const memoList = document.getElementById('memoList');
   const memoTitleInput = document.getElementById('memoTitleInput');
@@ -2456,6 +2757,7 @@
 
   // Check if a row can accommodate [startISO, endISO] without overlapping another note
   function isRangeFree(startISO, endISO, row, excludeId) {
+    if (completedDividerRow !== null && row === completedDividerRow) return false;
     const limitISO = rowLimits[row];
     if (limitISO && endISO >= limitISO) return false;
     return !notes.some((n) => {
@@ -2524,7 +2826,12 @@
       if (!silent) showToast('空の行はありませんでした');
       return false;
     }
-    const usedRows = [...new Set(notes.map((n) => (typeof n.row === 'number' ? n.row : 0)))].sort((a, b) => a - b);
+    if (completedDividerRow !== null && !notes.some((n) => n.row > completedDividerRow)) {
+      completedDividerRow = null;
+    }
+    const usedRowSet = new Set(notes.map((n) => (typeof n.row === 'number' ? n.row : 0)));
+    if (completedDividerRow !== null) usedRowSet.add(completedDividerRow);
+    const usedRows = [...usedRowSet].sort((a, b) => a - b);
     const changed = usedRows.some((oldR, idx) => oldR !== idx);
     if (!changed) {
       if (!silent) showToast('空の行はありませんでした');
@@ -2545,6 +2852,9 @@
       n.row = rowMap.has(r) ? rowMap.get(r) : 0;
       n.priority = rowToPriority(n.row);
     });
+    if (completedDividerRow !== null) {
+      completedDividerRow = rowMap.has(completedDividerRow) ? rowMap.get(completedDividerRow) : null;
+    }
     restoreRowLimitsByNote(limitSnapCompact);
     ROW_COUNT = Math.max(1, usedRows.length + 1);
     if (!silent) {
@@ -2561,6 +2871,7 @@
 
   function collapseRowIfEmpty(removedRow) {
     if (typeof removedRow !== 'number') return;
+    if (completedDividerRow !== null && removedRow === completedDividerRow) return;
     if (notes.some((n) => n.row === removedRow)) return;
     const limitSnapCollapse = snapshotRowLimitsByNote();
     notes.forEach((n) => {
@@ -2569,8 +2880,12 @@
         n.priority = rowToPriority(n.row);
       }
     });
+    if (completedDividerRow !== null) {
+      if (removedRow < completedDividerRow) completedDividerRow -= 1;
+      if (!notes.some((n) => n.row > completedDividerRow)) completedDividerRow = null;
+    }
     restoreRowLimitsByNote(limitSnapCollapse);
-    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, n.row), -1);
+    const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, n.row), completedDividerRow !== null ? completedDividerRow : -1);
     ROW_COUNT = Math.max(1, maxUsedRow + 2);
     buildRows();
   }
@@ -2770,8 +3085,258 @@
   }
 
   // Storage
+  function loadArchive() {
+    try {
+      const raw = localStorage.getItem(ARCHIVE_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) archivedItems = arr;
+      }
+    } catch (e) {}
+  }
+
+  function saveArchive() {
+    try {
+      localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(archivedItems));
+    } catch (e) {}
+  }
+
+  function archiveUnitByNote(note, silent = false) {
+    if (!note) return false;
+    const members = note.groupId
+      ? [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row)
+      : [note];
+    if (!members.length) return false;
+    const isGroup = members.length > 1;
+    const memberIds = new Set(members.map((m) => m.id));
+    const minStart = members.reduce((mn, m) => (m.date < mn ? m.date : mn), members[0].date);
+    const maxEnd = members.reduce((mx, m) => (getNoteEnd(m) > mx ? getNoteEnd(m) : mx), getNoteEnd(members[0]));
+    const lead = members[0];
+    const entry = {
+      id: makeId('arc_'),
+      archivedAt: new Date().toISOString(),
+      isGroup,
+      title: (lead.text || '無題').replace(/\n/g, ' '),
+      color: lead.color || 'yellow',
+      startDate: minStart,
+      endDate: maxEnd,
+      notes: members.map((m) => ({ ...m })),
+      links: links.filter((l) => memberIds.has(l.fromId) || memberIds.has(l.toId)).map((l) => ({ ...l }))
+    };
+
+    if (!silent) pushHistory();
+    archivedItems.unshift(entry);
+    const limitSnap = snapshotRowLimitsByNote();
+    notes = notes.filter((n) => !memberIds.has(n.id));
+    links = links.filter((l) => !memberIds.has(l.fromId) && !memberIds.has(l.toId));
+    restoreRowLimitsByNote(limitSnap);
+    if (memberIds.has(selectedNoteId)) selectedNoteId = null;
+    cleanupSingletonGroups();
+    if (!silent) {
+      compactEmptyRows(true);
+      saveNotes();
+      saveArchive();
+      render();
+      showToast(isGroup ? `グループ（${members.length}枚）を完了ページへ移動しました` : 'タスクを完了ページへ移動しました');
+    }
+    return true;
+  }
+
+  function archiveAllDoneUnits() {
+    const doneRoots = [];
+    const seenGroups = new Set();
+    notes.forEach((n) => {
+      if (!n.done) return;
+      if (n.groupId) {
+        const gp = getGroupParent(n.groupId);
+        if (gp && gp.id === n.id && !seenGroups.has(n.groupId)) {
+          seenGroups.add(n.groupId);
+          doneRoots.push(n);
+        }
+      } else {
+        doneRoots.push(n);
+      }
+    });
+    if (!doneRoots.length) {
+      showToast('「済」が付いた単体・親タスクがありません');
+      return;
+    }
+    pushHistory();
+    let count = 0;
+    doneRoots.forEach((root) => {
+      if (archiveUnitByNote(root, true)) count += 1;
+    });
+    compactEmptyRows(true);
+    saveNotes();
+    saveArchive();
+    render();
+    showToast(`${count}件の完了タスク／グループを移動しました`);
+  }
+
+  function restoreArchiveEntry(entryId) {
+    const idx = archivedItems.findIndex((e) => e.id === entryId);
+    if (idx === -1) return;
+    const entry = archivedItems[idx];
+    if (!entry || !Array.isArray(entry.notes) || !entry.notes.length) return;
+    pushHistory();
+    const limitSnap = snapshotRowLimitsByNote();
+    const maxExistingRow = notes.length ? Math.max(...notes.map((n) => n.row)) : -1;
+    let baseRow;
+    if (completedDividerRow === null) {
+      if (notes.length > 0) {
+        completedDividerRow = maxExistingRow + 1;
+        baseRow = completedDividerRow + 1;
+      } else {
+        baseRow = 0;
+      }
+    } else {
+      baseRow = Math.max(maxExistingRow, completedDividerRow) + 1;
+    }
+    entry.notes.forEach((m, i) => {
+      notes.push({ ...m, row: baseRow + i, priority: rowToPriority(baseRow + i) });
+    });
+    if (Array.isArray(entry.links)) {
+      entry.links.forEach((l) => {
+        if (!links.some((x) => x.id === l.id)) links.push({ ...l });
+      });
+    }
+    restoreRowLimitsByNote(limitSnap);
+    archivedItems.splice(idx, 1);
+    ROW_COUNT = Math.max(1, notes.reduce((mx, n) => Math.max(mx, n.row), -1) + 2);
+    buildRows();
+    saveNotes();
+    saveArchive();
+    renderArchivePage();
+    showToast('ボードへ戻しました');
+  }
+
+  let pendingArchiveDeleteId = null;
+  let pendingArchiveDeleteTimer = null;
+
+  function deleteArchiveEntry(entryId) {
+    const idx = archivedItems.findIndex((e) => e.id === entryId);
+    if (idx === -1) return;
+    if (pendingArchiveDeleteId !== entryId) {
+      pendingArchiveDeleteId = entryId;
+      clearTimeout(pendingArchiveDeleteTimer);
+      pendingArchiveDeleteTimer = setTimeout(() => {
+        if (pendingArchiveDeleteId === entryId) {
+          pendingArchiveDeleteId = null;
+          renderArchivePage();
+        }
+      }, 4000);
+      renderArchivePage();
+      showToast('もう一度「本当に削除？」を押すと削除します');
+      return;
+    }
+    clearTimeout(pendingArchiveDeleteTimer);
+    pendingArchiveDeleteId = null;
+    archivedItems.splice(idx, 1);
+    saveArchive();
+    renderArchivePage();
+    showToast('完了記録を削除しました');
+  }
+
+  function renderArchivePage() {
+    if (!archiveContent) return;
+    archiveContent.innerHTML = '';
+    if (!archivedItems.length) {
+      const empty = document.createElement('div');
+      empty.className = 'archive-empty';
+      empty.textContent = '完了アーカイブはまだ空です。\n「済」にした単体・親タスクの左カードにある「📦 完了へ」や、右上の「⋯」メニューからグループごと移動できます。';
+      archiveContent.appendChild(empty);
+      return;
+    }
+    const list = document.createElement('div');
+    list.className = 'archive-list';
+    archivedItems.forEach((entry) => {
+      const card = document.createElement('div');
+      card.className = 'archive-card';
+      card.style.borderLeftColor = COLOR_LINE_VAR[entry.color] || '#9ca3af';
+
+      const head = document.createElement('div');
+      head.className = 'archive-card-head';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'archive-card-title-row';
+      const badge = document.createElement('span');
+      badge.className = 'archive-badge';
+      badge.textContent = entry.isGroup ? `グループ（${entry.notes.length}枚）` : '単体';
+      const title = document.createElement('span');
+      title.className = 'archive-card-title';
+      title.textContent = entry.title || '無題';
+      titleRow.appendChild(badge);
+      titleRow.appendChild(title);
+
+      const meta = document.createElement('span');
+      meta.className = 'archive-card-meta';
+      const archDate = entry.archivedAt ? entry.archivedAt.slice(0, 10).replace(/-/g, '/') : '';
+      meta.textContent = `${formatShortDate(entry.startDate)}〜${formatShortDate(entry.endDate)} ／ 移動日 ${archDate}`;
+      head.appendChild(titleRow);
+      head.appendChild(meta);
+      card.appendChild(head);
+
+      const membersWrap = document.createElement('div');
+      membersWrap.className = 'archive-members';
+      (entry.notes || []).forEach((m, i) => {
+        const row = document.createElement('div');
+        row.className = 'archive-member';
+        const rTag = document.createElement('span');
+        rTag.className = 'archive-member-role';
+        if (m.isTrouble) {
+          rTag.classList.add('is-trouble');
+          rTag.textContent = m.troubleDelay > 0 ? `⚠トラブル+${m.troubleDelay}日` : '⚠トラブル';
+        } else if (m.isAfterTrouble) {
+          rTag.classList.add('is-after');
+          rTag.textContent = '↪トラブル後';
+        } else if (entry.isGroup) {
+          rTag.textContent = i === 0 ? '親' : '子';
+        } else {
+          rTag.textContent = 'タスク';
+        }
+        const txt = document.createElement('span');
+        txt.textContent = (m.text || '無題').replace(/\n/g, ' ');
+        const dt = document.createElement('span');
+        dt.className = 'archive-member-date';
+        const sp = Math.max(1, Number(m.span) || 1);
+        dt.textContent = sp > 1 ? `${formatShortDate(m.date)}〜${formatShortDate(addDays(m.date, sp - 1))}` : formatShortDate(m.date);
+        row.appendChild(rTag);
+        row.appendChild(txt);
+        row.appendChild(dt);
+        membersWrap.appendChild(row);
+      });
+      card.appendChild(membersWrap);
+
+      const actions = document.createElement('div');
+      actions.className = 'archive-card-actions';
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'btn btn-sm';
+      restoreBtn.textContent = '↩ ボードへ戻す';
+      restoreBtn.addEventListener('click', () => restoreArchiveEntry(entry.id));
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      const isConfirmingDel = pendingArchiveDeleteId === entry.id;
+      delBtn.className = 'btn btn-sm btn-danger';
+      if (isConfirmingDel) {
+        delBtn.style.background = '#dc2626';
+        delBtn.style.borderColor = '#b91c1c';
+        delBtn.style.color = '#fff';
+        delBtn.textContent = '本当に削除？';
+      } else {
+        delBtn.textContent = '🗑 削除';
+      }
+      delBtn.addEventListener('click', () => deleteArchiveEntry(entry.id));
+      actions.appendChild(restoreBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+
+      list.appendChild(card);
+    });
+    archiveContent.appendChild(list);
+  }
+
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), rowLimits, epics, links, memoPages })); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), rowLimits, epics, links, memoPages, completedDividerRow })); } catch (e) {}
   }
   function loadNotes() {
     try {
@@ -2784,6 +3349,7 @@
           notes = normalizeNotes(data.notes);
           hideDone = Boolean(data.hideDone);
           if (Array.isArray(data.blockedDates)) blockedDates = new Set(data.blockedDates.filter((x) => typeof x === 'string'));
+          completedDividerRow = (typeof data.completedDividerRow === 'number' && data.completedDividerRow >= 0) ? data.completedDividerRow : null;
           if (data.rowLimits && typeof data.rowLimits === 'object' && !Array.isArray(data.rowLimits)) rowLimits = { ...data.rowLimits };
           if (Array.isArray(data.links)) links = data.links.filter((l) => l && l.fromId && l.toId).map((l) => ({ id: l.id || makeId('l_'), fromId: l.fromId, toId: l.toId }));
           if (Array.isArray(data.memoPages)) {
@@ -2991,22 +3557,25 @@
     gridRows.innerHTML = '';
     noteRow.innerHTML = '';
     for (let r = 0; r < ROW_COUNT; r++) {
+      const isDivRow = completedDividerRow !== null && r === completedDividerRow;
       const info = getRowInfo(r);
       const lbl = document.createElement('div');
-      lbl.className = 'y-row-label';
+      lbl.className = isDivRow ? 'y-row-label divider-row-label' : 'y-row-label';
       lbl.dataset.row = String(r);
-      lbl.title = '上下にスライドしてこの行を移動';
-      lbl.innerHTML = `<span>${info.label}</span>`;
+      lbl.title = isDivRow ? '完了済みタスクの区切り行' : '上下にスライドしてこの行を移動';
+      lbl.innerHTML = isDivRow ? '<span>—</span>' : `<span>${info.label}</span>`;
       yAxis.appendChild(lbl);
 
       const gr = document.createElement('div');
-      gr.className = 'grid-row';
+      gr.className = isDivRow ? 'grid-row divider-grid-row' : 'grid-row';
       gridRows.appendChild(gr);
 
-      const opt = document.createElement('option');
-      opt.value = String(r);
-      opt.textContent = info.text;
-      noteRow.appendChild(opt);
+      if (!isDivRow) {
+        const opt = document.createElement('option');
+        opt.value = String(r);
+        opt.textContent = info.text;
+        noteRow.appendChild(opt);
+      }
     }
   }
 
@@ -3605,6 +4174,19 @@
 
     const rightWrap = document.createElement('div');
     rightWrap.className = 'detail-right-btns';
+    const isRootOrStandalone = !note.groupId || groupIdx === 0;
+    if (note.done && isRootOrStandalone) {
+      const arcBtn = document.createElement('button');
+      arcBtn.type = 'button';
+      arcBtn.className = 'detail-archive-btn';
+      arcBtn.textContent = note.groupId ? '📦 グループ完了へ' : '📦 完了へ';
+      arcBtn.title = '閲覧専用の完了ページへ移動（グループごと移動）';
+      arcBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        archiveUnitByNote(note, false);
+      });
+      rightWrap.appendChild(arcBtn);
+    }
     rightWrap.appendChild(delBtn);
     rightWrap.appendChild(editBtn);
     actionsRow.appendChild(rightWrap);
@@ -3987,8 +4569,25 @@
     countLabel.textContent = `${visibleItems.length}枚`;
     emptyHint.style.display = visibleItems.length === 0 ? 'grid' : 'none';
 
+    if (completedDividerRow !== null && !notes.some((n) => n.row > completedDividerRow)) {
+      completedDividerRow = null;
+      buildRows();
+      saveNotes();
+    }
     renderRowLimits(days);
     notesLayer.innerHTML = '';
+    if (completedDividerRow !== null && completedDividerRow >= 0 && completedDividerRow < ROW_COUNT) {
+      const divLine = document.createElement('div');
+      divLine.className = 'completed-divider-line';
+      divLine.style.top = `calc(${completedDividerRow} * var(--row-h))`;
+      divLine.style.width = `calc(${days.length} * var(--col-w))`;
+      divLine.style.height = 'var(--row-h)';
+      const divPill = document.createElement('span');
+      divPill.className = 'completed-divider-pill';
+      divPill.textContent = 'ーーー 完了済み ーーー';
+      divLine.appendChild(divPill);
+      notesLayer.appendChild(divLine);
+    }
     visibleItems.forEach(({ note: n, slice }) => {
       const row = clamp(n.row, 0, ROW_COUNT - 1);
       const span = getNoteSpan(n);
@@ -4067,8 +4666,19 @@
         ev.stopPropagation();
         pushHistory();
         n.done = !n.done;
+        selectedNoteId = n.id;
         saveNotes();
         render();
+        if (n.done) {
+          const gp = n.groupId ? getGroupParent(n.groupId) : null;
+          const canArchive = !n.groupId || (gp && gp.id === n.id);
+          if (canArchive) {
+            showToast(n.groupId ? '完了（済）にしました' : '完了（済）にしました', '完了ページへ移動', () => {
+              const live = notes.find((x) => x.id === n.id);
+              if (live) archiveUnitByNote(live, false);
+            });
+          }
+        }
       });
       strip.appendChild(checkBtn);
 
@@ -6274,24 +6884,35 @@
   }
 
   function switchPage(page) {
-    currentPage = page === 'memo' ? 'memo' : 'board';
+    currentPage = (page === 'memo' || page === 'archive') ? page : 'board';
     const isMemo = currentPage === 'memo';
+    const isArchive = currentPage === 'archive';
     appRoot.classList.toggle('memo-mode', isMemo);
-    tabBoardBtn.classList.toggle('active', !isMemo);
-    tabBoardBtn.setAttribute('aria-selected', String(!isMemo));
+    appRoot.classList.toggle('archive-mode', isArchive);
+    tabBoardBtn.classList.toggle('active', !isMemo && !isArchive);
+    tabBoardBtn.setAttribute('aria-selected', String(!isMemo && !isArchive));
     tabMemoBtn.classList.toggle('active', isMemo);
     tabMemoBtn.setAttribute('aria-selected', String(isMemo));
+    if (tabArchiveBtn) {
+      tabArchiveBtn.classList.toggle('active', isArchive);
+      tabArchiveBtn.setAttribute('aria-selected', String(isArchive));
+    }
     closeLinkMenu();
     if (linkMode) setLinkMode(false);
+    if (typeof rowLimitMode !== 'undefined' && rowLimitMode) setRowLimitMode(false);
     const tb = document.querySelector('.toolbar');
     const mp = document.getElementById('memoPage');
-    if (tb && mp) {
+    const ap = document.getElementById('archivePage');
+    if (tb) {
       requestAnimationFrame(() => {
-        mp.style.top = `${tb.offsetHeight}px`;
+        if (mp) mp.style.top = `${tb.offsetHeight}px`;
+        if (ap) ap.style.top = `${tb.offsetHeight}px`;
       });
     }
     if (isMemo) {
       renderMemoPage();
+    } else if (isArchive) {
+      renderArchivePage();
     } else {
       render();
       scheduleCalloutLinks();
@@ -6329,8 +6950,19 @@
     }, 200);
   }
 
+  window.addEventListener('resize', () => {
+    const tb = document.querySelector('.toolbar');
+    const mp = document.getElementById('memoPage');
+    const ap = document.getElementById('archivePage');
+    if (tb) {
+      if (mp) mp.style.top = `${tb.offsetHeight}px`;
+      if (ap) ap.style.top = `${tb.offsetHeight}px`;
+    }
+  });
   tabBoardBtn.addEventListener('click', () => switchPage('board'));
   tabMemoBtn.addEventListener('click', () => switchPage('memo'));
+  if (tabArchiveBtn) tabArchiveBtn.addEventListener('click', () => switchPage('archive'));
+  if (archiveDoneBtn) archiveDoneBtn.addEventListener('click', () => { menuPop.classList.remove('open'); archiveAllDoneUnits(); });
   memoNewBtn.addEventListener('click', () => {
     const m = { id: makeId('m_'), title: '', body: '', updatedAt: Date.now(), synced: false };
     memoPages.unshift(m);
