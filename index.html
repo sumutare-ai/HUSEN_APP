@@ -269,6 +269,49 @@
     background: var(--accent); z-index: 30; pointer-events: none;
   }
   .row-after-end-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .row-limit-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .row-limit-zone {
+    position: absolute;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(220, 38, 38, 0.08) 0,
+      rgba(220, 38, 38, 0.08) 6px,
+      rgba(220, 38, 38, 0.17) 6px,
+      rgba(220, 38, 38, 0.17) 12px
+    );
+    box-sizing: border-box;
+  }
+  .row-limit-zone.has-start {
+    border-left: 2.5px solid #dc2626;
+  }
+  .row-limit-badge {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+    display: inline-grid;
+    place-items: center;
+    font-size: 13px;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(153, 27, 27, 0.22);
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+  }
+  .row-limit-badge:hover { transform: translateY(-50%) scale(1.1); }
+  .app.limit-mode .canvas-area { cursor: crosshair; }
+  .btn-limit.active {
+    background: #dc2626 !important;
+    border-color: #991b1b !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  }
   .row-after-end {
     position: absolute;
     background: rgba(44, 40, 37, 0.085);
@@ -488,17 +531,77 @@
   .note[data-color="lavender"] { background: var(--note-lavender-bg); color: var(--note-lavender-ink); }
   .note[data-color="lavender"] .note-strip { background: var(--note-lavender-top); }
   .note[data-trouble="1"] {
-    background: #e5e7eb !important;
-    color: #1f2937 !important;
-    border: 1.5px solid #6b7280 !important;
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #991b1b !important;
+    height: 26px !important;
+    min-height: 24px !important;
+    margin-top: calc((var(--row-h) - 34px) / 2);
+    border-radius: 7px !important;
+    box-shadow: 0 2px 6px rgba(153, 27, 27, 0.28);
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 0 6px !important;
+    gap: 6px;
   }
   .note[data-trouble="1"] .note-strip {
-    background: #9ca3af !important;
-    color: #111827;
+    background: transparent !important;
+    color: #ffffff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-bottom: none !important;
   }
   .note[data-trouble="1"] .note-meta {
-    color: #111827;
+    color: #ffffff !important;
     font-weight: 800;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .note[data-trouble="1"] .note-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 10px 0 2px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.2 !important;
+  }
+  .note[data-trouble="1"] .note-check {
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 10px !important;
+    border-color: rgba(255,255,255,0.85) !important;
+    background: rgba(255,255,255,0.18) !important;
+    color: #ffffff !important;
+    order: -1;
+    flex-shrink: 0;
+  }
+  .note[data-trouble="1"] .note-check:hover {
+    background: rgba(255,255,255,0.3) !important;
+  }
+  .note[data-trouble="1"] .resize-handle {
+    top: 0 !important;
+    bottom: 0 !important;
+  }
+  .note[data-trouble="1"] .resize-handle::after {
+    background: rgba(255, 255, 255, 0.72) !important;
+    height: 12px !important;
+  }
+  .note[data-trouble="1"] .done-stamp {
+    top: 50% !important;
+    right: 22px !important;
+    transform: translateY(-50%) rotate(-10deg) scale(0.72) !important;
+    color: #fecaca !important;
+    border-color: #fecaca !important;
   }
   .note-delay-tail {
     position: absolute;
@@ -507,13 +610,13 @@
     right: 0;
     pointer-events: none;
     z-index: 1;
-    border-left: 1.5px dashed #4b5563;
+    border-left: 1.5px dashed #dc2626;
     background: linear-gradient(
       to bottom,
-      rgba(107, 114, 128, 0.72) 0,
-      rgba(107, 114, 128, 0.72) 18px,
-      rgba(156, 163, 175, 0.56) 18px,
-      rgba(156, 163, 175, 0.56) 100%
+      rgba(220, 38, 38, 0.36) 0,
+      rgba(220, 38, 38, 0.36) 18px,
+      rgba(239, 68, 68, 0.18) 18px,
+      rgba(239, 68, 68, 0.18) 100%
     );
     border-radius: 0 7px 7px 0;
   }
@@ -528,16 +631,16 @@
   .note .resize-handle { position: absolute; z-index: 4; }
   .note .done-stamp { position: absolute; z-index: 3; }
   .detail-card[data-trouble="1"] {
-    background: #f3f4f6;
-    border-left-color: #4b5563 !important;
+    background: #fef2f2;
+    border-left-color: #dc2626 !important;
   }
   .detail-card[data-trouble="1"] .detail-role {
-    background: #374151;
-    color: #f9fafb;
+    background: #dc2626;
+    color: #ffffff;
   }
   .trouble-box {
-    border: 1px solid #cbd5e1;
-    background: #f3f4f6;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
     border-radius: 12px;
     padding: 10px 12px;
     display: flex;
@@ -550,13 +653,13 @@
     gap: 8px;
     font-size: 13px;
     font-weight: 700;
-    color: #1f2937;
+    color: #991b1b;
     cursor: pointer;
   }
   .trouble-toggle-row input {
     width: 17px;
     height: 17px;
-    accent-color: #4b5563;
+    accent-color: #dc2626;
     cursor: pointer;
   }
   .trouble-delay-panel {
@@ -564,7 +667,7 @@
     flex-direction: column;
     gap: 7px;
     padding-top: 2px;
-    border-top: 1px dashed #cbd5e1;
+    border-top: 1px dashed #fca5a5;
   }
   .trouble-radio-row {
     display: flex;
@@ -577,35 +680,36 @@
     gap: 5px;
     padding: 5px 10px;
     border-radius: 999px;
-    border: 1px solid #9ca3af;
+    border: 1px solid #f87171;
     background: #ffffff;
     font-size: 12px;
     font-weight: 700;
-    color: #374151;
+    color: #991b1b;
     cursor: pointer;
   }
-  .trouble-radio-pill input { accent-color: #374151; margin: 0; }
+  .trouble-radio-pill input { accent-color: #dc2626; margin: 0; }
   .trouble-days-row {
     display: flex;
     align-items: center;
     gap: 6px;
     font-size: 12.5px;
     font-weight: 700;
-    color: #1f2937;
+    color: #991b1b;
   }
   .trouble-days-row input[type="number"] {
     width: 68px;
     padding: 5px 8px;
-    border: 1px solid #9ca3af;
+    border: 1px solid #f87171;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 700;
     text-align: center;
     background: #fff;
+    color: #991b1b;
   }
   .trouble-hint {
     font-size: 11px;
-    color: #4b5563;
+    color: #7f1d1d;
     line-height: 1.4;
   }
 
@@ -687,6 +791,8 @@
   .app.row-compact .y-row-label small { display: none; }
   .app.row-compact .y-row-label { font-size: 9px; }
   .app.row-compact .note-strip { height: 14px; padding: 0 3px; }
+  .app.row-compact .note[data-trouble="1"] { height: 20px !important; margin-top: 0; }
+  .app.row-tiny .note[data-trouble="1"] { height: 14px !important; margin-top: 0; }
   .app.row-compact .note-meta { font-size: 8px; }
   .app.row-compact .note-check { width: 12px; height: 12px; font-size: 9px; }
   .app.row-compact .note-body { font-size: 9px; padding: 1px 4px; }
@@ -1363,13 +1469,14 @@
   .app.memo-mode #undoBtn,
   .app.memo-mode #todayBtn,
   .app.memo-mode #linkModeBtn,
+  .app.memo-mode #rowLimitModeBtn,
   .app.memo-mode #addEpicBtn,
   .app.memo-mode #addNoteBtn {
     opacity: 0;
     pointer-events: none;
     transform: translateX(-10px);
   }
-  .period-nav, #undoBtn, #todayBtn, #linkModeBtn, #addEpicBtn, #addNoteBtn {
+  .period-nav, #undoBtn, #todayBtn, #linkModeBtn, #rowLimitModeBtn, #addEpicBtn, #addNoteBtn {
     transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .subbar, .workspace {
@@ -1763,6 +1870,7 @@
     .app.memo-mode #undoBtn,
     .app.memo-mode #todayBtn,
     .app.memo-mode #linkModeBtn,
+    .app.memo-mode #rowLimitModeBtn,
     .app.memo-mode #addEpicBtn,
     .app.memo-mode #addNoteBtn {
       display: none !important;
@@ -1809,6 +1917,9 @@
       <button class="btn btn-today" id="todayBtn" title="今日（左端は2日前）に移動">今日</button>
       <button class="btn btn-link" id="linkModeBtn" title="2つのタスクを点線で関連付け">
         <span>🔗</span><span class="btn-label-hide-sm">関連付け</span>
+      </button>
+      <button class="btn btn-limit" id="rowLimitModeBtn" title="行ごとに設置不可の日（以降すべて置けない）を設定">
+        <span>⛔</span><span class="btn-label-hide-sm">不可日</span>
       </button>
       <button class="btn btn-epic" id="addEpicBtn" title="複数のグループをまとめる大親タスクを作成">
         <span>＋</span><span class="btn-label-hide-sm">大親</span>
@@ -1880,6 +1991,7 @@
         <div class="grid-cols" id="gridCols"></div>
         <div class="grid-rows" id="gridRows"></div>
         <div class="row-after-end-layer" id="rowAfterEndLayer" aria-hidden="true"></div>
+        <div class="row-limit-layer" id="rowLimitLayer"></div>
         <div class="group-boxes-layer" id="groupBoxesLayer" aria-hidden="true"></div>
         <svg class="group-links-svg" id="groupLinksSvg" aria-hidden="true"></svg>
         <div class="drop-cell" id="dropCell">
@@ -1961,7 +2073,7 @@
         <div class="trouble-box" id="troubleBox">
           <label class="trouble-toggle-row">
             <input type="checkbox" id="noteIsTrouble">
-            <span>⚠ トラブルとして記録する（グレー付箋）</span>
+            <span>⚠ トラブルとして記録する（赤オビ）</span>
           </label>
           <div class="trouble-delay-panel" id="troubleDelayPanel" style="display: none;">
             <div class="trouble-radio-row">
@@ -2108,6 +2220,8 @@
   let pendingRevealIds = [];
   let links = [];
   let linkMode = false;
+  let rowLimitMode = false;
+  let rowLimits = {}; // { [rowIndex]: 'YYYY-MM-DD' }
   let linkFirstId = null;
   let activeLinkMenuId = null;
   let epics = [];
@@ -2145,6 +2259,8 @@
   const memoHeadSyncCheck = document.getElementById('memoHeadSyncCheck');
   const memoSaveStatus = document.getElementById('memoSaveStatus');
   const linkModeBtn = document.getElementById('linkModeBtn');
+  const rowLimitModeBtn = document.getElementById('rowLimitModeBtn');
+  const rowLimitLayer = document.getElementById('rowLimitLayer');
   const customLinksSvg = document.getElementById('customLinksSvg');
   const linkMenuPop = document.getElementById('linkMenuPop');
   const linkMenuTitle = document.getElementById('linkMenuTitle');
@@ -2312,6 +2428,8 @@
 
   // Check if a row can accommodate [startISO, endISO] without overlapping another note
   function isRangeFree(startISO, endISO, row, excludeId) {
+    const limitISO = rowLimits[row];
+    if (limitISO && endISO >= limitISO) return false;
     return !notes.some((n) => {
       if (n.id === excludeId || n.row !== row) return false;
       return rangesOverlap(startISO, endISO, n.date, getNoteEnd(n));
@@ -2486,15 +2604,28 @@
     if (members.length < 2) return;
     const sorted = [...members].sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
     const parent = sorted[0];
-    const children = sorted.slice(1);
-    let maxChildEnd = parent.date;
-    children.forEach((c) => {
-      const cEnd = getNoteEnd(c);
-      if (cEnd > maxChildEnd) maxChildEnd = cEnd;
-    });
-    const requiredSpan = clamp(diffDays(parent.date, maxChildEnd) + 1, 1, MAX_SPAN);
-    if (getNoteSpan(parent) < requiredSpan) {
-      parent.span = requiredSpan;
+    const depths = sorted.map((m) => (m.id === parent.id ? 0 : getTaskDepth(m, parent.id)));
+
+    // Propagate bottom-up across all hierarchy levels (子×8 → ... → 子子 → 子 → 親)
+    for (let i = sorted.length - 1; i >= 0; i -= 1) {
+      const cur = sorted[i];
+      const curDepth = depths[i];
+      let maxSubtreeEnd = getNoteEnd(cur);
+      for (let j = i + 1; j < sorted.length; j += 1) {
+        if (depths[j] <= curDepth) break;
+        const dEnd = getNoteEnd(sorted[j]);
+        if (dEnd > maxSubtreeEnd) maxSubtreeEnd = dEnd;
+      }
+      if (maxSubtreeEnd > getNoteEnd(cur)) {
+        let requiredSpan = clamp(diffDays(cur.date, maxSubtreeEnd) + 1, 1, MAX_SPAN);
+        const curLim = typeof rowLimits === 'object' ? rowLimits[cur.row] : null;
+        if (curLim && cur.date < curLim) {
+          requiredSpan = Math.min(requiredSpan, Math.max(1, diffDays(cur.date, curLim)));
+        }
+        if (getNoteSpan(cur) < requiredSpan) {
+          cur.span = requiredSpan;
+        }
+      }
     }
   }
 
@@ -2590,7 +2721,7 @@
 
   // Storage
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics, links, memoPages })); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), rowLimits, epics, links, memoPages })); } catch (e) {}
   }
   function loadNotes() {
     try {
@@ -2603,6 +2734,7 @@
           notes = normalizeNotes(data.notes);
           hideDone = Boolean(data.hideDone);
           if (Array.isArray(data.blockedDates)) blockedDates = new Set(data.blockedDates.filter((x) => typeof x === 'string'));
+          if (data.rowLimits && typeof data.rowLimits === 'object' && !Array.isArray(data.rowLimits)) rowLimits = { ...data.rowLimits };
           if (Array.isArray(data.links)) links = data.links.filter((l) => l && l.fromId && l.toId).map((l) => ({ id: l.id || makeId('l_'), fromId: l.fromId, toId: l.toId }));
           if (Array.isArray(data.memoPages)) {
             memoPages = data.memoPages
@@ -3297,7 +3429,7 @@
     card.dataset.color = note.color || 'yellow';
     if (note.isTrouble) {
       card.dataset.trouble = '1';
-      card.style.borderLeftColor = '#4b5563';
+      card.style.borderLeftColor = '#dc2626';
     } else {
       card.style.borderLeftColor = COLOR_LINE_VAR[note.color] || '#e06d3b';
     }
@@ -3418,6 +3550,15 @@
     rightWrap.appendChild(editBtn);
     actionsRow.appendChild(rightWrap);
 
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', (ev) => {
+      if (ev.target.closest('button')) return;
+      if (selectedNoteId === note.id) return;
+      selectedNoteId = note.id;
+      render();
+      if (typeof scheduleCalloutLinks === 'function') scheduleCalloutLinks();
+    });
+
     card.appendChild(memoEl);
     card.appendChild(actionsRow);
     return card;
@@ -3470,6 +3611,128 @@
     calloutRaf = requestAnimationFrame(() => {
       calloutRaf = null;
       drawCalloutLinks();
+    });
+  }
+
+  function setRowLimitMode(on) {
+    rowLimitMode = Boolean(on);
+    if (rowLimitMode && linkMode) setLinkMode(false);
+    if (rowLimitModeBtn) rowLimitModeBtn.classList.toggle('active', rowLimitMode);
+    if (appRoot) appRoot.classList.toggle('limit-mode', rowLimitMode);
+    if (rowLimitMode) {
+      showToast('設置不可にするセルをタップ（1行に1つまで・再タップで解除）');
+    }
+  }
+
+  function getTargetLimitRows(row) {
+    const rowNotes = notes.filter((n) => n.row === row);
+    const gid = rowNotes.find((n) => n.groupId)?.groupId;
+    if (!gid) return [row];
+    const rows = [...new Set(getGroupMembers(gid).map((m) => m.row))];
+    return rows.length ? rows : [row];
+  }
+
+  function shiftRowLimits(fromRow, delta) {
+    if (!delta) return;
+    const next = {};
+    Object.keys(rowLimits).forEach((rk) => {
+      const r = Number(rk);
+      const val = rowLimits[rk];
+      if (!Number.isInteger(r) || !val) return;
+      if (r >= fromRow) {
+        const nr = r + delta;
+        if (nr >= 0) next[nr] = val;
+      } else {
+        next[r] = val;
+      }
+    });
+    rowLimits = next;
+  }
+
+  function inheritGroupLimitForRow(groupId, newRow) {
+    if (!groupId) return;
+    const members = getGroupMembers(groupId);
+    const existingLimit = members.map((m) => rowLimits[m.row]).find(Boolean);
+    if (existingLimit) {
+      members.forEach((m) => { rowLimits[m.row] = existingLimit; });
+      rowLimits[newRow] = existingLimit;
+    }
+  }
+
+  function toggleRowLimit(row, iso) {
+    const targetRows = getTargetLimitRows(row);
+    const isGroup = targetRows.length > 1;
+    if (rowLimits[row] === iso) {
+      targetRows.forEach((r) => { delete rowLimits[r]; });
+      saveNotes();
+      render();
+      showToast(isGroup
+        ? `グループ全体（${targetRows.length}行）の設置不可を解除しました`
+        : `${row + 1}行目の設置不可を解除しました`);
+      return;
+    }
+    targetRows.forEach((r) => { rowLimits[r] = iso; });
+    saveNotes();
+    render();
+    showToast(isGroup
+      ? `グループ全体（${targetRows.length}行）は ${formatShortDate(iso)} 以降を設置不可にしました`
+      : `${row + 1}行目は ${formatShortDate(iso)} 以降を設置不可にしました`);
+  }
+
+  function renderRowLimits(days) {
+    if (!rowLimitLayer) return;
+    rowLimitLayer.innerHTML = '';
+    if (!days || !days.length) return;
+    const groupLimitMap = new Map();
+    notes.forEach((n) => {
+      if (n.groupId && rowLimits[n.row] && !groupLimitMap.has(n.groupId)) {
+        groupLimitMap.set(n.groupId, rowLimits[n.row]);
+      }
+    });
+    if (groupLimitMap.size > 0) {
+      notes.forEach((n) => {
+        if (n.groupId && groupLimitMap.has(n.groupId) && !rowLimits[n.row]) {
+          rowLimits[n.row] = groupLimitMap.get(n.groupId);
+        }
+      });
+    }
+    const visStart = days[0].iso;
+    const visEnd = days[days.length - 1].iso;
+    Object.keys(rowLimits).forEach((rk) => {
+      const row = Number(rk);
+      const limitISO = rowLimits[rk];
+      if (!Number.isInteger(row) || row < 0 || row >= ROW_COUNT || !limitISO) return;
+      if (limitISO > visEnd) return;
+      const startVisible = limitISO >= visStart;
+      const startIdx = startVisible
+        ? days.findIndex((d) => d.iso === limitISO)
+        : 0;
+      if (startIdx < 0) return;
+      const zone = document.createElement('div');
+      zone.className = 'row-limit-zone' + (startVisible ? ' has-start' : '');
+      zone.style.left = `${startIdx * colWidth}px`;
+      zone.style.top = `${row * rowHeight}px`;
+      zone.style.width = `${(days.length - startIdx) * colWidth}px`;
+      zone.style.height = `${rowHeight}px`;
+      if (startVisible) {
+        const badge = document.createElement('div');
+        badge.className = 'row-limit-badge';
+        badge.textContent = '⛔';
+        badge.title = `${row + 1}行目：${formatShortDate(limitISO)} 以降は設置不可（タップで解除）`;
+        badge.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+        badge.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const targetRows = getTargetLimitRows(row);
+          targetRows.forEach((r) => { delete rowLimits[r]; });
+          saveNotes();
+          render();
+          showToast(targetRows.length > 1
+            ? `グループ全体（${targetRows.length}行）の設置不可を解除しました`
+            : `${row + 1}行目の設置不可を解除しました`);
+        });
+        zone.appendChild(badge);
+      }
+      rowLimitLayer.appendChild(zone);
     });
   }
 
@@ -3664,6 +3927,7 @@
     countLabel.textContent = `${visibleItems.length}枚`;
     emptyHint.style.display = visibleItems.length === 0 ? 'grid' : 'none';
 
+    renderRowLimits(days);
     notesLayer.innerHTML = '';
     visibleItems.forEach(({ note: n, slice }) => {
       const row = clamp(n.row, 0, ROW_COUNT - 1);
@@ -3879,9 +4143,15 @@
           });
           note.date = nextDate;
           note.span = nextSpan;
-          const previewDelay = Math.max(0, nextSpan - 1);
-          note.troubleDelay = previewDelay;
-          applyTroubleDelayDelta(note, previewDelay, resizeTroubleOrigDelay, origDate);
+          const rawPreviewDelay = Math.max(0, nextSpan - 1);
+          const resLive = applyTroubleDelayDelta(note, rawPreviewDelay, resizeTroubleOrigDelay, origDate);
+          const previewDelay = note.troubleDelay;
+          if (resLive.clamped) {
+            nextSpan = clamp(previewDelay + 1, 1, MAX_SPAN);
+            note.span = nextSpan;
+            el.style.setProperty('--visible-span', String(Math.max(1, getVisibleSlice({ date: nextDate, span: nextSpan }, days)?.visSpan || 1)));
+            dropBadge.textContent = `⛔ 設置不可日手前で停止（+${previewDelay}日）`;
+          }
 
           // Update DOM elements of affected group members live without full re-render
           const visStartISO = days[0].iso;
@@ -3957,7 +4227,11 @@
           const nextDelay = Math.max(0, nextSpan - 1);
           note.troubleDelay = nextDelay;
           if (note.groupId) {
-            applyTroubleDelayDelta(note, nextDelay, resizeTroubleOrigDelay, origDate);
+            const resFin = applyTroubleDelayDelta(note, nextDelay, resizeTroubleOrigDelay, origDate);
+            if (resFin.clamped) {
+              note.span = clamp(note.troubleDelay + 1, 1, MAX_SPAN);
+              showToast(`設置不可日があるため、後ろ倒しは +${note.troubleDelay}日 で止めました`);
+            }
           } else {
             note.appliedDelay = nextDelay;
           }
@@ -4370,6 +4644,38 @@
           const pTitle = (readyParent.text || '親タスク').replace(/\n/g, ' ').trim().slice(0, 10);
           showToast(`「${pTitle}」の子タスクにしました`);
         } else if (note.date !== targetDate || note.row !== targetRow) {
+          const gpCheck = note.groupId ? getGroupParent(note.groupId) : null;
+          const isChildCheck = Boolean(gpCheck && gpCheck.id !== note.id);
+          if (isChildCheck) {
+            const minAnchorCheck = getHierarchyAnchor(note) || gpCheck;
+            const candDate = targetDate < minAnchorCheck.date ? minAnchorCheck.date : targetDate;
+            const candEnd = addDays(candDate, getNoteSpan(note) - 1);
+            const lim = rowLimits[targetRow];
+            if (lim && candEnd >= lim) {
+              showToast(`${targetRow + 1}行目は ${formatShortDate(lim)} 以降に移動できません`);
+              render();
+              return;
+            }
+          } else {
+            const dayDeltaCheck = diffDays(note.date, targetDate);
+            const movingCheck = note.groupId
+              ? [...getGroupMembers(note.groupId)].sort((a, b) => a.row - b.row)
+              : [note];
+            for (let i = 0; i < movingCheck.length; i += 1) {
+              const m = movingCheck[i];
+              const destRow = targetRow + i;
+              const lim = rowLimits[destRow];
+              if (lim) {
+                const destEnd = addDays(addDays(m.date, dayDeltaCheck), getNoteSpan(m) - 1);
+                if (destEnd >= lim) {
+                  showToast(`${destRow + 1}行目は ${formatShortDate(lim)} 以降に移動できません`);
+                  render();
+                  return;
+                }
+              }
+            }
+          }
+
           const beforeTops = new Map();
           notesLayer.querySelectorAll('.note[data-id]').forEach((nodeEl) => {
             beforeTops.set(nodeEl.dataset.id, nodeEl.getBoundingClientRect().top);
@@ -4606,13 +4912,14 @@
 
   function addChildNote(parentNote) {
     const insertRow = parentNote.row + 1;
-    // Shift every note on or below insertRow down by 1 row
+    // Shift every note and rowLimit on or below insertRow down by 1 row
     notes.forEach((n) => {
       if (n.row >= insertRow) {
         n.row += 1;
         n.priority = rowToPriority(n.row);
       }
     });
+    shiftRowLimits(insertRow, 1);
     ROW_COUNT = Math.max(ROW_COUNT + 1, notes.reduce((mx, n) => Math.max(mx, n.row), 0) + 1);
     buildRows();
 
@@ -4641,6 +4948,7 @@
       done: false
     };
     notes.push(child);
+    inheritGroupLimitForRow(parentNote.groupId, insertRow);
     pendingNewChildId = child.id;
     pendingParentId = parentNote.id;
     render();
@@ -4703,45 +5011,112 @@
     return ancestors;
   }
 
+  function getMaxTroubleDelayDelta(troubleNote, desiredDelta, pivotISO) {
+    if (desiredDelta <= 0 || !troubleNote) return desiredDelta;
+    let maxDelta = desiredDelta;
+    const pivot = pivotISO || troubleNote.date;
+    const checkMemberLimit = (m) => {
+      const lim = rowLimits[m.row];
+      if (!lim) return;
+      const maxEnd = addDays(lim, -1);
+      const room = daysDiff(getNoteEnd(m), maxEnd);
+      maxDelta = Math.min(maxDelta, Math.max(0, room));
+    };
+
+    if (troubleNote.groupId) {
+      const members = getGroupMembers(troubleNote.groupId);
+      const ancestors = getDirectAncestors(troubleNote);
+      const ancestorIds = new Set(ancestors.map((a) => a.id));
+      ancestors.forEach(checkMemberLimit);
+      members.forEach((m) => {
+        if (m.id === troubleNote.id || ancestorIds.has(m.id)) return;
+        if (m.date >= pivot || getNoteEnd(m) >= pivot) {
+          checkMemberLimit(m);
+        }
+      });
+    }
+    return maxDelta;
+  }
+
   function applyTroubleDelayDelta(troubleNote, newDelay, prevDelay, pivotISO) {
-    const delta = Math.round((newDelay || 0) - (prevDelay || 0));
-    troubleNote.appliedDelay = Math.max(0, Math.round(newDelay || 0));
-    if (delta === 0 || !troubleNote.groupId) return 0;
+    const rawDelta = Math.round((newDelay || 0) - (prevDelay || 0));
+    if (rawDelta === 0) {
+      troubleNote.appliedDelay = Math.max(0, Math.round(newDelay || 0));
+      return { shiftedCount: 0, effectiveDelta: 0, clamped: false };
+    }
+    if (!troubleNote.groupId) {
+      troubleNote.appliedDelay = Math.max(0, Math.round(newDelay || 0));
+      return { shiftedCount: 0, effectiveDelta: rawDelta, clamped: false };
+    }
+    const delta = rawDelta > 0 ? getMaxTroubleDelayDelta(troubleNote, rawDelta, pivotISO) : rawDelta;
+    const clamped = delta < rawDelta;
+    const finalApplied = Math.max(0, Math.round((prevDelay || 0) + delta));
+    troubleNote.appliedDelay = finalApplied;
+    troubleNote.troubleDelay = finalApplied;
+    if (delta === 0) return { shiftedCount: 0, effectiveDelta: 0, clamped };
+
     const members = getGroupMembers(troubleNote.groupId);
     const ancestors = getDirectAncestors(troubleNote);
     const ancestorIds = new Set(ancestors.map((a) => a.id));
     const pivot = pivotISO || troubleNote.date;
     let shiftedCount = 0;
 
-    // 1) Extend every direct ancestor (immediate upper task + ... + root parent) and color the extended tail grey
+    // 1) Extend every direct ancestor (immediate upper task + ... + root parent) and color the extended tail light red
     ancestors.forEach((anc) => {
       const prevSpan = getNoteSpan(anc);
-      const nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+      let nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+      const ancLim = rowLimits[anc.row];
+      if (delta > 0 && ancLim && anc.date < ancLim) {
+        nextSpan = Math.min(nextSpan, Math.max(1, daysDiff(anc.date, ancLim)));
+      }
       if (nextSpan !== prevSpan) {
         anc.span = nextSpan;
-        anc.delayTail = clamp((Number(anc.delayTail) || 0) + delta, 0, Math.max(0, nextSpan - 1));
+        anc.delayTail = clamp((Number(anc.delayTail) || 0) + (nextSpan - prevSpan), 0, Math.max(0, nextSpan - 1));
         shiftedCount += 1;
       }
     });
 
-    // 2) Shift/extend other sibling/descendant tasks in the same group on or after the trouble start date
+    // 2) Shift/extend other sibling/descendant tasks in the same group on or after the trouble start date (clamped before rowLimits)
     members.forEach((m) => {
       if (m.id === troubleNote.id || ancestorIds.has(m.id)) return;
+      const mLim = rowLimits[m.row];
       if (m.date >= pivot) {
-        m.date = addDays(m.date, delta);
-        shiftedCount += 1;
+        let nextDate = addDays(m.date, delta);
+        if (delta > 0 && mLim) {
+          const maxStart = addDays(mLim, -getNoteSpan(m));
+          if (nextDate > maxStart) nextDate = maxStart;
+        }
+        if (nextDate !== m.date) {
+          m.date = nextDate;
+          shiftedCount += 1;
+        }
       } else if (getNoteEnd(m) >= pivot) {
         const prevSpan = getNoteSpan(m);
-        const nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+        let nextSpan = clamp(prevSpan + delta, 1, MAX_SPAN);
+        if (delta > 0 && mLim && m.date < mLim) {
+          nextSpan = Math.min(nextSpan, Math.max(1, daysDiff(m.date, mLim)));
+        }
         if (nextSpan !== prevSpan) {
           m.span = nextSpan;
-          m.delayTail = clamp((Number(m.delayTail) || 0) + delta, 0, Math.max(0, nextSpan - 1));
+          m.delayTail = clamp((Number(m.delayTail) || 0) + (nextSpan - prevSpan), 0, Math.max(0, nextSpan - 1));
           shiftedCount += 1;
         }
       }
     });
-    return shiftedCount;
+    return { shiftedCount, effectiveDelta: delta, clamped };
   }
+
+  function syncModalDateMax() {
+    if (!noteDate || !noteRow) return;
+    const r = clamp(Number(noteRow.value) || 0, 0, ROW_COUNT - 1);
+    const lim = rowLimits[r];
+    if (lim) {
+      noteDate.max = addDays(lim, -1);
+    } else {
+      noteDate.removeAttribute('max');
+    }
+  }
+  if (noteRow) noteRow.addEventListener('change', syncModalDateMax);
 
   function openEditModal(note, isNewChild = false, parentNote = null) {
     editingId = note.id;
@@ -4753,6 +5128,7 @@
     noteDate.value = note.date;
     noteSpan.value = String(getNoteSpan(note));
     noteRow.value = String(clamp(note.row, 0, ROW_COUNT - 1));
+    syncModalDateMax();
     setColorSelection(note.color);
     if (noteIsTrouble) {
       noteIsTrouble.checked = Boolean(note.isTrouble);
@@ -4809,6 +5185,7 @@
             n.priority = rowToPriority(n.row);
           }
         });
+        shiftRowLimits(removedRow + 1, -1);
         cleanupSingletonGroups();
         render();
       }
@@ -4823,6 +5200,7 @@
   undoBtn.addEventListener('click', performUndo);
   todayBtn.addEventListener('click', () => { setPeriodToToday(); render(); });
   linkModeBtn.addEventListener('click', () => setLinkMode(!linkMode));
+  if (rowLimitModeBtn) rowLimitModeBtn.addEventListener('click', () => setRowLimitMode(!rowLimitMode));
   linkMenuDeleteBtn.addEventListener('click', () => {
     if (!activeLinkMenuId) return;
     links = links.filter((l) => l.id !== activeLinkMenuId);
@@ -4865,6 +5243,11 @@
     const colIdx = clamp(Math.floor(relX / colWidth), 0, days.length - 1);
     const row = clamp(Math.floor(relY / rowH), 0, ROW_COUNT - 1);
 
+    if (rowLimitMode) {
+      toggleRowLimit(row, days[colIdx].iso);
+      return;
+    }
+
     const now = Date.now();
     if (
       lastEmptyTap &&
@@ -4884,7 +5267,7 @@
   cancelModalBtn.addEventListener('click', closeModal);
   noteModal.addEventListener('click', (ev) => { if (ev.target === noteModal) closeModal(); });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') { closeModal(); menuPop.classList.remove('open'); closeLinkMenu(); if (linkMode) setLinkMode(false); }
+    if (ev.key === 'Escape') { closeModal(); menuPop.classList.remove('open'); closeLinkMenu(); if (linkMode) setLinkMode(false); if (rowLimitMode) setRowLimitMode(false); }
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z' && !ev.shiftKey) {
       if (noteModal.classList.contains('open')) return;
       ev.preventDefault();
@@ -4922,9 +5305,23 @@
     const requestedRow = clamp(Number(noteRow.value), 0, ROW_COUNT - 1);
     if (!text || !date) return;
 
+    const targetForLimit = editingId ? notes.find((n) => n.id === editingId) : null;
+    const reqLimit = rowLimits[requestedRow]
+      || (targetForLimit && targetForLimit.groupId
+        ? getGroupMembers(targetForLimit.groupId).map((m) => rowLimits[m.row]).find(Boolean)
+        : null);
+    const reqSpan = (noteIsTrouble && noteIsTrouble.checked && troubleModeDelay && troubleModeDelay.checked)
+      ? clamp(Math.round(Number(noteTroubleDays.value) || 1) + 1, 1, MAX_SPAN)
+      : span;
+    if (reqLimit && addDays(date, reqSpan - 1) >= reqLimit) {
+      showToast(`${requestedRow + 1}行目は ${formatShortDate(reqLimit)} 以降に設定できません`);
+      return;
+    }
+
     const assignedRow = findNearestFreeRowForRange(date, span, requestedRow, editingId);
     if (assignedRow === null) {
-      showToast('その期間はすべての行がうまっています');
+      const lim = rowLimits[requestedRow];
+      showToast(lim && addDays(date, span - 1) >= lim ? `${requestedRow + 1}行目は ${formatShortDate(lim)} 以降に置けません` : 'その期間はすべての行がうまっています');
       return;
     }
 
@@ -4965,18 +5362,27 @@
           if (!wantTrouble) {
             notes.forEach((n) => { if (n.groupId === target.groupId && !n.isTrouble) n.color = selectedColor; });
           }
-          const shifted = applyTroubleDelayDelta(target, wantDelay, prevAppliedDelay, prevDateForPivot);
+          const res = applyTroubleDelayDelta(target, wantDelay, prevAppliedDelay, prevDateForPivot);
+          if (res.clamped) {
+            target.span = clamp(target.troubleDelay + 1, 1, MAX_SPAN);
+            target._troubleClamped = true;
+          } else {
+            target._troubleClamped = false;
+          }
           sortGroupByDate(target.groupId);
-          target._lastShifted = shifted;
+          target._lastShifted = res.shiftedCount;
         } else {
           target.color = selectedColor;
           target.appliedDelay = wantDelay;
           target._lastShifted = 0;
         }
       }
-      const shiftedN = (notes.find((n) => n.id === editingId) || {})._lastShifted || 0;
-      if (shiftedN > 0) {
-        const tDelay = (notes.find((n) => n.id === editingId) || {}).troubleDelay || 0;
+      const editedNoteObj = notes.find((n) => n.id === editingId) || {};
+      const shiftedN = editedNoteObj._lastShifted || 0;
+      if (editedNoteObj._troubleClamped) {
+        showToast(`設置不可日があるため、後ろ倒しは +${editedNoteObj.troubleDelay || 0}日 で止めました`);
+      } else if (shiftedN > 0) {
+        const tDelay = editedNoteObj.troubleDelay || 0;
         showToast(tDelay > 0 ? `トラブルを記録し、グループ内の${shiftedN}件を後ろ倒しにしました` : `トラブル変更に伴い、グループ内の${shiftedN}件を調整しました`);
       } else {
         showToast(assignedRow !== requestedRow ? '空き行にずらして更新しました' : '付箋を更新しました');
