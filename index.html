@@ -430,6 +430,34 @@
       width 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
       top 0.16s ease;
   }
+  @keyframes noteRevealIn {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--rot, 0deg)) scale(0.84) translateY(10px);
+      filter: blur(2px);
+      box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.55);
+    }
+    55% {
+      opacity: 1;
+      transform: rotate(var(--rot, 0deg)) scale(1.04) translateY(-2px);
+      filter: blur(0);
+      box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.25), 0 10px 22px rgba(44, 40, 37, 0.16);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(var(--rot, 0deg)) scale(1) translateY(0);
+      filter: blur(0);
+      box-shadow: 0 3px 6px rgba(44, 40, 37, 0.12), 0 1px 2px rgba(44, 40, 37, 0.08);
+    }
+  }
+  .note.reveal-waiting {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  .note.reveal-animate {
+    animation: noteRevealIn 0.52s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+    z-index: 25;
+  }
   @keyframes nestChargePulse {
     0% { box-shadow: 0 0 0 2px rgba(224, 109, 59, 0.25); transform: rotate(var(--rot, 0deg)) scale(1); }
     100% { box-shadow: 0 0 0 6px rgba(224, 109, 59, 0.85); transform: rotate(var(--rot, 0deg)) scale(1.03); }
@@ -1177,6 +1205,337 @@
   }
   .toast-action:hover { background: rgba(255,255,255,0.32); }
 
+  .page-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: rgba(44, 40, 37, 0.07);
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .page-tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .page-tab-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(44, 40, 37, 0.12);
+  }
+
+  .app { position: relative; }
+  .app.memo-mode .period-nav,
+  .app.memo-mode #undoBtn,
+  .app.memo-mode #todayBtn,
+  .app.memo-mode #linkModeBtn,
+  .app.memo-mode #addEpicBtn,
+  .app.memo-mode #addNoteBtn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-10px);
+  }
+  .period-nav, #undoBtn, #todayBtn, #linkModeBtn, #addEpicBtn, #addNoteBtn {
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .subbar, .workspace {
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    will-change: transform, opacity;
+  }
+  .app.memo-mode .subbar,
+  .app.memo-mode .workspace {
+    transform: translateX(-32px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .app.memo-mode .callout-links-svg {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .memo-page {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56px;
+    bottom: 0;
+    z-index: 95;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 0;
+    background: var(--bg);
+    border-left: 1px solid var(--line-strong);
+    box-shadow: -12px 0 32px rgba(44, 40, 37, 0.16);
+    overflow: hidden;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      visibility 0s linear 0.38s;
+    will-change: transform, opacity;
+  }
+  .app.memo-mode .memo-page {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      visibility 0s linear 0s;
+  }
+  .memo-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .memo-sidebar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--line);
+    gap: 8px;
+  }
+  .memo-sidebar-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .memo-new-btn {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .memo-new-btn:hover { filter: brightness(0.95); }
+  .memo-sync-bar {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    background: #fcfbf8;
+  }
+  .memo-sync-all-btn {
+    width: 100%;
+    appearance: none;
+    border: 1px solid #0f766e;
+    background: #0f766e;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: filter 0.12s ease, opacity 0.12s ease;
+  }
+  .memo-sync-all-btn:hover:not(:disabled) { filter: brightness(0.95); }
+  .memo-sync-all-btn:disabled { opacity: 0.45; cursor: default; }
+  .memo-item-sync-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    cursor: pointer;
+    width: fit-content;
+  }
+  .memo-item-sync-row input {
+    width: 14px;
+    height: 14px;
+    accent-color: #0f766e;
+    cursor: pointer;
+    margin: 0;
+  }
+  .memo-item-sync-row.is-synced { color: #0f766e; }
+  .memo-head-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .memo-head-sync input {
+    width: 15px;
+    height: 15px;
+    accent-color: #0f766e;
+    cursor: pointer;
+    margin: 0;
+  }
+  .memo-head-sync.is-synced {
+    color: #0f766e;
+    border-color: rgba(15, 118, 110, 0.4);
+    background: rgba(15, 118, 110, 0.08);
+  }
+  .memo-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .memo-list-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 32px 9px 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .memo-list-item:hover { background: var(--bg); }
+  .memo-list-item.active {
+    background: var(--accent-soft);
+    border-color: rgba(224, 109, 59, 0.35);
+  }
+  .memo-item-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .memo-item-meta {
+    font-size: 10px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .memo-item-del {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .memo-item-del:hover { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+  .memo-editor-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 20px;
+    gap: 10px;
+    background: var(--bg);
+  }
+  .memo-editor-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(44, 40, 37, 0.06);
+    overflow: hidden;
+  }
+  .memo-editor-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #fcfbf8;
+  }
+  .memo-title-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+    font-family: inherit;
+    outline: none;
+  }
+  .memo-title-input::placeholder { color: #b5aea5; font-weight: 600; }
+  .memo-save-status {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .memo-body-input {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    border: none;
+    resize: none;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: transparent;
+    font-family: inherit;
+    outline: none;
+  }
+  .memo-body-input::placeholder { color: #b5aea5; }
+  @media (max-width: 768px) {
+    .memo-page {
+      grid-template-columns: 1fr;
+      grid-template-rows: 170px minmax(0, 1fr);
+    }
+    .memo-sidebar {
+      border-right: none;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .memo-editor-wrap { padding: 10px; }
+  }
+
   @media (max-width: 680px) {
     .toolbar { padding: 8px 10px; gap: 6px; }
     .brand-title { display: none; }
@@ -1198,6 +1557,10 @@
         </svg>
       </div>
       <span class="brand-title">ペタッと半月ボード</span>
+      <div class="page-tabs" role="tablist" aria-label="ページ切替">
+        <button type="button" class="page-tab-btn active" id="tabBoardBtn" role="tab" aria-selected="true">ボード</button>
+        <button type="button" class="page-tab-btn" id="tabMemoBtn" role="tab" aria-selected="false">📝 メモ</button>
+      </div>
     </div>
 
     <div class="period-nav" aria-label="表示期間の切り替え">
@@ -1298,6 +1661,31 @@
     </main>
     <svg class="callout-links-svg" id="calloutLinksSvg" aria-hidden="true"></svg>
   </div>
+  <section class="memo-page" id="memoPage" aria-label="メモページ">
+    <aside class="memo-sidebar">
+      <div class="memo-sidebar-head">
+        <span class="memo-sidebar-title">📝 メモ一覧</span>
+        <button type="button" class="memo-new-btn" id="memoNewBtn">＋ 新規</button>
+      </div>
+      <div class="memo-sync-bar">
+        <button type="button" class="memo-sync-all-btn" id="memoSyncAllBtn">← 未連携を線表へ追加</button>
+      </div>
+      <div class="memo-list" id="memoList"></div>
+    </aside>
+    <div class="memo-editor-wrap">
+      <div class="memo-editor-card">
+        <div class="memo-editor-head">
+          <input type="text" class="memo-title-input" id="memoTitleInput" placeholder="タイトル（任意）" maxlength="80">
+          <label class="memo-head-sync" id="memoHeadSyncLabel" title="チェックを外すと線表への連携対象になります">
+            <input type="checkbox" id="memoHeadSyncCheck">
+            <span>連携済み</span>
+          </label>
+          <span class="memo-save-status" id="memoSaveStatus">✓ 自動保存</span>
+        </div>
+        <textarea class="memo-body-input" id="memoBodyInput" placeholder="ここに自由にメモを書けます…&#10;会議の内容、アイデア、買い物リスト、なんでもOK。"></textarea>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- Edit / Create Modal -->
@@ -1452,6 +1840,11 @@
 
   // State
   let notes = [];
+  let memoPages = [];
+  let activeMemoId = null;
+  let lastDeletedMemo = null;
+  let currentPage = 'board';
+  let pendingRevealIds = [];
   let links = [];
   let linkMode = false;
   let linkFirstId = null;
@@ -1479,6 +1872,17 @@
   const nextPeriodBtn = document.getElementById('nextPeriodBtn');
   const undoBtn = document.getElementById('undoBtn');
   const todayBtn = document.getElementById('todayBtn');
+  const appRoot = document.querySelector('.app');
+  const tabBoardBtn = document.getElementById('tabBoardBtn');
+  const tabMemoBtn = document.getElementById('tabMemoBtn');
+  const memoNewBtn = document.getElementById('memoNewBtn');
+  const memoList = document.getElementById('memoList');
+  const memoTitleInput = document.getElementById('memoTitleInput');
+  const memoBodyInput = document.getElementById('memoBodyInput');
+  const memoSyncAllBtn = document.getElementById('memoSyncAllBtn');
+  const memoHeadSyncLabel = document.getElementById('memoHeadSyncLabel');
+  const memoHeadSyncCheck = document.getElementById('memoHeadSyncCheck');
+  const memoSaveStatus = document.getElementById('memoSaveStatus');
   const linkModeBtn = document.getElementById('linkModeBtn');
   const customLinksSvg = document.getElementById('customLinksSvg');
   const linkMenuPop = document.getElementById('linkMenuPop');
@@ -1876,7 +2280,7 @@
 
   // Storage
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics, links })); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ notes, hideDone, colWidth, rowHeight, blockedDates: Array.from(blockedDates), epics, links, memoPages })); } catch (e) {}
   }
   function loadNotes() {
     try {
@@ -1890,6 +2294,17 @@
           hideDone = Boolean(data.hideDone);
           if (Array.isArray(data.blockedDates)) blockedDates = new Set(data.blockedDates.filter((x) => typeof x === 'string'));
           if (Array.isArray(data.links)) links = data.links.filter((l) => l && l.fromId && l.toId).map((l) => ({ id: l.id || makeId('l_'), fromId: l.fromId, toId: l.toId }));
+          if (Array.isArray(data.memoPages)) {
+            memoPages = data.memoPages
+              .filter((m) => m && typeof m === 'object')
+              .map((m) => ({
+                id: m.id || makeId('m_'),
+                title: String(m.title || ''),
+                body: String(m.body || ''),
+                updatedAt: typeof m.updatedAt === 'number' ? m.updatedAt : Date.now(),
+                synced: Boolean(m.synced)
+              }));
+          }
           if (Array.isArray(data.epics)) epics = data.epics.filter((e) => e && typeof e.title === 'string').map((e) => ({ id: e.id || makeId('e_'), title: e.title, memo: String(e.memo || ''), groupIds: Array.isArray(e.groupIds) ? e.groupIds : [], noteIds: Array.isArray(e.noteIds) ? e.noteIds : [] }));
           cleanupSingletonGroups();
           const gids = new Set(notes.map((n) => n.groupId).filter(Boolean));
@@ -4631,6 +5046,258 @@
       } catch (e) {}
     });
   }
+
+  // Separate Memo Page
+  function ensureMemoPage() {
+    if (memoPages.length === 0) {
+      const m = { id: makeId('m_'), title: '', body: '', updatedAt: Date.now(), synced: false };
+      memoPages.push(m);
+      activeMemoId = m.id;
+    } else if (!activeMemoId || !memoPages.some((m) => m.id === activeMemoId)) {
+      activeMemoId = memoPages[0].id;
+    }
+  }
+
+  function formatMemoTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const mm = d.getMonth() + 1;
+    const dd = d.getDate();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+  }
+
+  function renderMemoPage() {
+    ensureMemoPage();
+    memoList.innerHTML = '';
+    memoPages.forEach((m) => {
+      if (!m.title.trim() && !m.body.trim()) return;
+      const item = document.createElement('div');
+      item.className = `memo-list-item${m.id === activeMemoId ? ' active' : ''}`;
+      item.addEventListener('click', () => {
+        activeMemoId = m.id;
+        renderMemoPage();
+      });
+
+      const title = document.createElement('div');
+      title.className = 'memo-item-title';
+      title.textContent = m.title.trim() || (m.body.trim().split(/\r?\n/)[0] || '').slice(0, 20) || '無題のメモ';
+
+      const meta = document.createElement('div');
+      meta.className = 'memo-item-meta';
+      meta.textContent = formatMemoTime(m.updatedAt);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'memo-item-del';
+      del.title = 'メモを削除';
+      del.textContent = '🗑';
+      del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const idx = memoPages.findIndex((x) => x.id === m.id);
+        if (idx === -1) return;
+        lastDeletedMemo = { memo: { ...memoPages[idx] }, idx };
+        memoPages.splice(idx, 1);
+        if (activeMemoId === m.id) {
+          activeMemoId = memoPages[Math.min(idx, memoPages.length - 1)]?.id || null;
+        }
+        saveNotes();
+        renderMemoPage();
+        showToast('メモを削除しました', '元に戻す', () => {
+          if (lastDeletedMemo) {
+            memoPages.splice(Math.min(lastDeletedMemo.idx, memoPages.length), 0, lastDeletedMemo.memo);
+            activeMemoId = lastDeletedMemo.memo.id;
+            lastDeletedMemo = null;
+            saveNotes();
+            renderMemoPage();
+          }
+        });
+      });
+
+      const syncRow = document.createElement('label');
+      syncRow.className = `memo-item-sync-row${m.synced ? ' is-synced' : ''}`;
+      syncRow.addEventListener('click', (ev) => ev.stopPropagation());
+      const syncCb = document.createElement('input');
+      syncCb.type = 'checkbox';
+      syncCb.checked = Boolean(m.synced);
+      syncCb.addEventListener('change', () => {
+        m.synced = syncCb.checked;
+        saveNotes();
+        renderMemoPage();
+      });
+      const syncTxt = document.createElement('span');
+      syncTxt.textContent = m.synced ? '連携済み' : '未連携';
+      syncRow.appendChild(syncCb);
+      syncRow.appendChild(syncTxt);
+
+      item.appendChild(title);
+      item.appendChild(meta);
+      item.appendChild(syncRow);
+      item.appendChild(del);
+      memoList.appendChild(item);
+    });
+
+    const cur = memoPages.find((m) => m.id === activeMemoId);
+    if (cur) {
+      if (memoTitleInput.value !== cur.title) memoTitleInput.value = cur.title;
+      if (memoBodyInput.value !== cur.body) memoBodyInput.value = cur.body;
+      memoHeadSyncCheck.checked = Boolean(cur.synced);
+      memoHeadSyncLabel.classList.toggle('is-synced', Boolean(cur.synced));
+      memoSaveStatus.textContent = `✓ 保存済み (${formatMemoTime(cur.updatedAt)})`;
+    }
+    const unsyncedCount = memoPages.filter((m) => !m.synced && (m.title.trim() || m.body.trim())).length;
+    memoSyncAllBtn.disabled = unsyncedCount === 0;
+    memoSyncAllBtn.textContent = unsyncedCount > 0
+      ? `← 未連携(${unsyncedCount}件)を線表へ`
+      : '← 未連携を線表へ追加';
+  }
+
+  function playPendingReveal() {
+    if (!pendingRevealIds.length) return;
+    const ids = [...pendingRevealIds];
+    pendingRevealIds = [];
+
+    // Hide newly added notes initially so they bloom in one by one after the memo drawer slides away
+    const els = ids
+      .map((id) => notesLayer.querySelector(`.note[data-id="${id}"]`))
+      .filter(Boolean);
+    if (!els.length) return;
+
+    els.forEach((el) => el.classList.add('reveal-waiting'));
+
+    const startDelay = 280; // wait for memo slide-out to mostly clear
+    const stepDelay = 260;  // one-by-one stagger
+    els.forEach((el, idx) => {
+      setTimeout(() => {
+        el.classList.remove('reveal-waiting');
+        el.classList.add('reveal-animate');
+        setTimeout(() => {
+          el.classList.remove('reveal-animate');
+        }, 560);
+      }, startDelay + idx * stepDelay);
+    });
+  }
+
+  function switchPage(page) {
+    currentPage = page === 'memo' ? 'memo' : 'board';
+    const isMemo = currentPage === 'memo';
+    appRoot.classList.toggle('memo-mode', isMemo);
+    tabBoardBtn.classList.toggle('active', !isMemo);
+    tabBoardBtn.setAttribute('aria-selected', String(!isMemo));
+    tabMemoBtn.classList.toggle('active', isMemo);
+    tabMemoBtn.setAttribute('aria-selected', String(isMemo));
+    closeLinkMenu();
+    if (linkMode) setLinkMode(false);
+    const tb = document.querySelector('.toolbar');
+    const mp = document.getElementById('memoPage');
+    if (tb && mp) mp.style.top = `${tb.offsetHeight}px`;
+    if (isMemo) {
+      renderMemoPage();
+    } else {
+      render();
+      scheduleCalloutLinks();
+    }
+  }
+
+  let memoSaveTimer = null;
+  function handleMemoInput() {
+    ensureMemoPage();
+    const cur = memoPages.find((m) => m.id === activeMemoId);
+    if (!cur) return;
+    cur.title = memoTitleInput.value;
+    cur.body = memoBodyInput.value;
+    cur.updatedAt = Date.now();
+    memoSaveStatus.textContent = '保存中…';
+    if (memoSaveTimer) clearTimeout(memoSaveTimer);
+    memoSaveTimer = setTimeout(() => {
+      memoSaveTimer = null;
+      saveNotes();
+      memoSaveStatus.textContent = `✓ 保存済み (${formatMemoTime(cur.updatedAt)})`;
+      const hasContent = Boolean(cur.title.trim() || cur.body.trim());
+      const activeItem = memoList.querySelector('.memo-list-item.active');
+      if (hasContent && activeItem) {
+        const t = activeItem.querySelector('.memo-item-title');
+        const mt = activeItem.querySelector('.memo-item-meta');
+        if (t) t.textContent = cur.title.trim() || (cur.body.trim().split(/\r?\n/)[0] || '').slice(0, 20);
+        if (mt) mt.textContent = formatMemoTime(cur.updatedAt);
+      } else {
+        renderMemoPage();
+        return;
+      }
+      const uc = memoPages.filter((m) => !m.synced && (m.title.trim() || m.body.trim())).length;
+      memoSyncAllBtn.disabled = uc === 0;
+      memoSyncAllBtn.textContent = uc > 0 ? `← 未連携(${uc}件)を線表へ` : '← 未連携を線表へ追加';
+    }, 200);
+  }
+
+  tabBoardBtn.addEventListener('click', () => switchPage('board'));
+  tabMemoBtn.addEventListener('click', () => switchPage('memo'));
+  memoNewBtn.addEventListener('click', () => {
+    const m = { id: makeId('m_'), title: '', body: '', updatedAt: Date.now(), synced: false };
+    memoPages.unshift(m);
+    activeMemoId = m.id;
+    saveNotes();
+    renderMemoPage();
+    setTimeout(() => memoTitleInput.focus(), 40);
+  });
+  memoTitleInput.addEventListener('input', handleMemoInput);
+  memoBodyInput.addEventListener('input', handleMemoInput);
+  memoHeadSyncCheck.addEventListener('change', () => {
+    const cur = memoPages.find((m) => m.id === activeMemoId);
+    if (!cur) return;
+    cur.synced = memoHeadSyncCheck.checked;
+    saveNotes();
+    renderMemoPage();
+  });
+
+  function pickLeastUsedColorForSync() {
+    const counts = {};
+    COLORS.forEach((c) => { counts[c] = 0; });
+    notes.forEach((n) => { if (COLORS.includes(n.color)) counts[n.color] += 1; });
+    const unused = COLORS.filter((c) => counts[c] === 0);
+    return unused.length ? unused[0] : [...COLORS].sort((a, b) => counts[a] - counts[b])[0];
+  }
+
+  memoSyncAllBtn.addEventListener('click', () => {
+    const targets = memoPages.filter((m) => !m.synced && (m.title.trim() || m.body.trim()));
+    if (targets.length === 0) {
+      showToast('未連携のメモはありません');
+      return;
+    }
+    pushHistory();
+    let nextRow = notes.reduce((mx, n) => Math.max(mx, typeof n.row === 'number' ? n.row : -1), -1) + 1;
+    const todayISO = getTodayISO();
+    const newIds = [];
+    targets.forEach((m) => {
+      const titleOnly = m.title.trim() || (m.body.trim().split(/\r?\n/)[0] || '').slice(0, 40);
+      const nid = makeId('n_');
+      newIds.push(nid);
+      notes.push({
+        id: nid,
+        text: titleOnly,
+        memo: '',
+        date: todayISO,
+        span: 1,
+        row: nextRow,
+        priority: rowToPriority(nextRow),
+        color: pickLeastUsedColorForSync(),
+        groupId: null,
+        depth: 0,
+        done: false
+      });
+      nextRow += 1;
+      m.synced = true;
+    });
+    ROW_COUNT = Math.max(1, nextRow + 1);
+    buildRows();
+    saveNotes();
+    renderMemoPage();
+    pendingRevealIds = newIds;
+    switchPage('board');
+    playPendingReveal();
+    showToast(`${targets.length}件を線表に親タスクとして追加しました`);
+  });
 
   // Register Service Worker for offline PWA use
   if ('serviceWorker' in navigator) {
