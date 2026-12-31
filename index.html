@@ -300,11 +300,15 @@
     font-size: 13px;
     line-height: 1;
     box-shadow: 0 2px 6px rgba(153, 27, 27, 0.22);
-    pointer-events: auto;
-    cursor: pointer;
+    pointer-events: none;
+    cursor: default;
     user-select: none;
   }
-  .row-limit-badge:hover { transform: translateY(-50%) scale(1.1); }
+  .app.limit-mode .row-limit-badge {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .app.limit-mode .row-limit-badge:hover { transform: translateY(-50%) scale(1.1); }
   .app.limit-mode .canvas-area { cursor: crosshair; }
   .btn-limit.active {
     background: #dc2626 !important;
@@ -2474,6 +2478,23 @@
   // Group helpers
   function getGroupMembers(groupId) { return groupId ? notes.filter((n) => n.groupId === groupId) : []; }
 
+  function snapshotRowLimitsByNote() {
+    const map = new Map();
+    notes.forEach((n) => {
+      if (rowLimits[n.row]) map.set(n.id, rowLimits[n.row]);
+    });
+    return map;
+  }
+
+  function restoreRowLimitsByNote(limitMap) {
+    const next = {};
+    notes.forEach((n) => {
+      const lim = limitMap.get(n.id);
+      if (lim) next[n.row] = lim;
+    });
+    rowLimits = next;
+  }
+
   function compactEmptyRows(silent = false) {
     if (!notes.length) {
       if (!silent) showToast('空の行はありませんでした');
@@ -2492,6 +2513,7 @@
       });
       pushHistory();
     }
+    const limitSnapCompact = snapshotRowLimitsByNote();
     const rowMap = new Map();
     usedRows.forEach((oldR, idx) => rowMap.set(oldR, idx));
     notes.forEach((n) => {
@@ -2499,6 +2521,7 @@
       n.row = rowMap.has(r) ? rowMap.get(r) : 0;
       n.priority = rowToPriority(n.row);
     });
+    restoreRowLimitsByNote(limitSnapCompact);
     ROW_COUNT = Math.max(1, usedRows.length + 1);
     if (!silent) {
       buildRows();
@@ -2515,12 +2538,14 @@
   function collapseRowIfEmpty(removedRow) {
     if (typeof removedRow !== 'number') return;
     if (notes.some((n) => n.row === removedRow)) return;
+    const limitSnapCollapse = snapshotRowLimitsByNote();
     notes.forEach((n) => {
       if (n.row > removedRow) {
         n.row -= 1;
         n.priority = rowToPriority(n.row);
       }
     });
+    restoreRowLimitsByNote(limitSnapCollapse);
     const maxUsedRow = notes.reduce((mx, n) => Math.max(mx, n.row), -1);
     ROW_COUNT = Math.max(1, maxUsedRow + 2);
     buildRows();
@@ -3132,7 +3157,11 @@
       pointerId = null;
       clearIndicators();
       if (f >= 0 && t >= 0 && f !== t) {
+        const limitSnapRow = snapshotRowLimitsByNote();
         moveSingleRow(f, t);
+        restoreRowLimitsByNote(limitSnapRow);
+        saveNotes();
+        render();
       }
     }
 
@@ -3353,7 +3382,7 @@
     card.addEventListener('pointercancel', finishDrag);
   }
 
-  const MAX_TASK_DEPTH = 8;
+  const MAX_TASK_DEPTH = 1;
 
   function getTaskDepth(note, groupParentId) {
     if (!note || !note.groupId || note.id === groupParentId) return 0;
@@ -3517,7 +3546,7 @@
       const leftTools = document.createElement('div');
       leftTools.className = 'detail-left-tools';
 
-      if (groupIdx > 0) {
+      if (false && groupIdx > 0) {
         const gp = getGroupParent(note.groupId);
         const curDepth = getTaskDepth(note, gp ? gp.id : null);
 
@@ -3721,6 +3750,7 @@
         badge.title = `${row + 1}行目：${formatShortDate(limitISO)} 以降は設置不可（タップで解除）`;
         badge.addEventListener('pointerdown', (ev) => ev.stopPropagation());
         badge.addEventListener('click', (ev) => {
+          if (!rowLimitMode) return;
           ev.stopPropagation();
           const targetRows = getTargetLimitRows(row);
           targetRows.forEach((r) => { delete rowLimits[r]; });
@@ -4340,7 +4370,7 @@
         const noteW = el.offsetWidth;
         const noteH = el.offsetHeight;
 
-        if (isOutsideGroup && isRowEmpty) {
+        if (!note.isTrouble && isOutsideGroup && isRowEmpty) {
           // Hovering over an empty row outside the group: start 1.5s timer to detach as independent parent
           if (detachHoverRow !== rawRow) {
             if (detachHoldTimer) { clearTimeout(detachHoldTimer); detachHoldTimer = null; }
@@ -4664,14 +4694,18 @@
             for (let i = 0; i < movingCheck.length; i += 1) {
               const m = movingCheck[i];
               const destRow = targetRow + i;
-              const lim = rowLimits[destRow];
-              if (lim) {
-                const destEnd = addDays(addDays(m.date, dayDeltaCheck), getNoteSpan(m) - 1);
-                if (destEnd >= lim) {
-                  showToast(`${destRow + 1}行目は ${formatShortDate(lim)} 以降に移動できません`);
-                  render();
-                  return;
-                }
+              const destEnd = addDays(addDays(m.date, dayDeltaCheck), getNoteSpan(m) - 1);
+              const ownLim = rowLimits[m.row];
+              if (ownLim && destEnd >= ownLim) {
+                showToast(`このグループは ${formatShortDate(ownLim)} 以降に移動できません`);
+                render();
+                return;
+              }
+              const destLim = rowLimits[destRow];
+              if (destLim && destEnd >= destLim) {
+                showToast(`${destRow + 1}行目は ${formatShortDate(destLim)} 以降に移動できません`);
+                render();
+                return;
               }
             }
           }
@@ -4681,6 +4715,7 @@
             beforeTops.set(nodeEl.dataset.id, nodeEl.getBoundingClientRect().top);
           });
 
+          const limitSnapDrag = snapshotRowLimitsByNote();
           pushHistory();
           const gpEnd = note.groupId ? getGroupParent(note.groupId) : null;
           const isChildEnd = Boolean(gpEnd && gpEnd.id !== note.id);
@@ -4759,6 +4794,7 @@
             notes.forEach((n) => { n.priority = rowToPriority(n.row); });
             if (note.groupId) syncParentSpan(note.groupId);
           }
+          restoreRowLimitsByNote(limitSnapDrag);
 
           saveNotes();
           render();
@@ -4867,6 +4903,7 @@
     editingId = null;
     modalTitle.textContent = '付箋を貼る';
     if (noteIsTrouble) {
+      noteIsTrouble.disabled = false;
       noteIsTrouble.checked = false;
       troubleModeNone.checked = true;
       noteTroubleDays.value = '1';
@@ -4911,7 +4948,23 @@
   let pendingParentId = null;
 
   function addChildNote(parentNote) {
-    const insertRow = parentNote.row + 1;
+    if (parentNote.isTrouble) {
+      showToast('トラブルタスクの下には追加できません');
+      return;
+    }
+    const gpCheck = parentNote.groupId ? getGroupParent(parentNote.groupId) : null;
+    const isUnderChild = Boolean(gpCheck && gpCheck.id !== parentNote.id);
+
+    let insertRow = parentNote.row + 1;
+    if (!isUnderChild && parentNote.groupId) {
+      const grpMembers = getGroupMembers(parentNote.groupId);
+      if (grpMembers.length > 0) {
+        insertRow = Math.max(...grpMembers.map((m) => m.row)) + 1;
+      }
+    } else if (isUnderChild) {
+      // Place trouble task immediately on the next row after the double-tapped child task
+      insertRow = parentNote.row + 1;
+    }
     // Shift every note and rowLimit on or below insertRow down by 1 row
     notes.forEach((n) => {
       if (n.row >= insertRow) {
@@ -4928,13 +4981,7 @@
       parentNote.groupId = makeId('g_');
       parentNote.depth = 0;
     }
-    const gp = getGroupParent(parentNote.groupId);
-    const parentDepth = gp ? getTaskDepth(parentNote, gp.id) : 0;
-    const childDepth = Math.min(parentDepth + 1, MAX_TASK_DEPTH);
-    if (parentDepth >= MAX_TASK_DEPTH) {
-      showToast('最大8階層（子子子子子子子子タスク）までです');
-    }
-
+    // Under a Parent -> normal 子タスク (depth 1); under a Child -> トラブルタスク only (no 子子タスク!)
     const child = {
       id: makeId('n_'),
       text: '',
@@ -4944,7 +4991,10 @@
       priority: rowToPriority(insertRow),
       color: parentNote.color,
       groupId: parentNote.groupId,
-      depth: childDepth,
+      depth: 1,
+      isTrouble: isUnderChild,
+      troubleDelay: 0,
+      appliedDelay: 0,
       done: false
     };
     notes.push(child);
@@ -4992,11 +5042,28 @@
       .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.date.localeCompare(b.date)));
     const parent = members[0];
     if (!parent || parent.id === targetNote.id) return [];
-    const myDepth = getTaskDepth(targetNote, parent.id);
+    const myIdx = members.findIndex((m) => m.id === targetNote.id);
     const ancestors = [];
+
+    if (targetNote.isTrouble) {
+      // Trouble sits directly under a Child (depth 1) or Parent (depth 0):
+      // Keep the nearest non-trouble task above it AND the root Parent anchored at their start dates
+      for (let i = myIdx - 1; i >= 0; i -= 1) {
+        const cand = members[i];
+        if (!cand.isTrouble) {
+          ancestors.push(cand);
+          break;
+        }
+      }
+      if (!ancestors.some((a) => a.id === parent.id)) {
+        ancestors.push(parent);
+      }
+      return ancestors;
+    }
+
+    const myDepth = getTaskDepth(targetNote, parent.id);
     let needDepth = myDepth - 1;
     // Walk backward from targetNote's row to collect every direct upper-hierarchy ancestor up to parent
-    const myIdx = members.findIndex((m) => m.id === targetNote.id);
     for (let i = myIdx - 1; i >= 0 && needDepth >= 0; i -= 1) {
       const cand = members[i];
       const d = getTaskDepth(cand, parent.id);
@@ -5121,7 +5188,7 @@
   function openEditModal(note, isNewChild = false, parentNote = null) {
     editingId = note.id;
     modalTitle.textContent = isNewChild
-      ? `${getRoleLabel(clamp(note.depth || 1, 1, MAX_TASK_DEPTH))}を追加`
+      ? (note.isTrouble ? 'トラブルタスクを追加' : '子タスクを追加')
       : '付箋を編集';
     noteText.value = note.text;
     noteMemo.value = note.memo || '';
@@ -5131,7 +5198,9 @@
     syncModalDateMax();
     setColorSelection(note.color);
     if (noteIsTrouble) {
+      const forceTrouble = Boolean(isNewChild && note.isTrouble);
       noteIsTrouble.checked = Boolean(note.isTrouble);
+      noteIsTrouble.disabled = forceTrouble;
       const d = Math.max(0, Math.round(Number(note.troubleDelay) || 0));
       if (d > 0) {
         troubleModeDelay.checked = true;
@@ -5160,9 +5229,15 @@
       deleteNoteBtn.style.display = 'inline-flex';
       parentActionZone.style.display = 'none';
       if (note.groupId) {
-        colorGroupNote.style.display = 'inline';
+        colorGroupNote.style.display = note.isTrouble ? 'none' : 'inline';
         groupInfoBar.style.display = 'flex';
-        groupInfoText.textContent = `🔗 グループ（${getGroupMembers(note.groupId).length}枚）`;
+        if (note.isTrouble) {
+          groupInfoText.textContent = '⚠ トラブルはグループから外せません';
+          ungroupBtn.style.display = 'none';
+        } else {
+          groupInfoText.textContent = `🔗 グループ（${getGroupMembers(note.groupId).length}枚）`;
+          ungroupBtn.style.display = '';
+        }
       } else {
         colorGroupNote.style.display = 'none';
         groupInfoBar.style.display = 'none';
@@ -5284,6 +5359,10 @@
     if (!editingId) return;
     const target = notes.find((n) => n.id === editingId);
     if (!target || !target.groupId) return;
+    if (target.isTrouble) {
+      showToast('トラブルタスクはグループから外せません');
+      return;
+    }
     pushHistory();
     const oldGid = target.groupId;
     target.groupId = null;
@@ -5369,7 +5448,27 @@
           } else {
             target._troubleClamped = false;
           }
-          sortGroupByDate(target.groupId);
+          if (pendingNewChildId && editingId === pendingNewChildId && wantTrouble && pendingParentId) {
+            const pNote = notes.find((n) => n.id === pendingParentId);
+            const gpForPos = getGroupParent(target.groupId);
+            if (pNote && gpForPos && pNote.id === gpForPos.id && target.row !== pNote.row + 1) {
+              const limitSnapPos = snapshotRowLimitsByNote();
+              const oldR = target.row;
+              const destR = pNote.row + 1;
+              notes.forEach((n) => {
+                if (n.id === target.id) {
+                  n.row = destR;
+                } else if (oldR > destR && n.row >= destR && n.row < oldR) {
+                  n.row += 1;
+                } else if (oldR < destR && n.row > oldR && n.row <= destR) {
+                  n.row -= 1;
+                }
+                n.priority = rowToPriority(n.row);
+              });
+              restoreRowLimitsByNote(limitSnapPos);
+            }
+          }
+          syncParentSpan(target.groupId);
           target._lastShifted = res.shiftedCount;
         } else {
           target.color = selectedColor;
