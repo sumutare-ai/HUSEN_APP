@@ -1519,15 +1519,65 @@
   }
   .memo-body-input::placeholder { color: #b5aea5; }
   @media (max-width: 768px) {
+    html, body, .app {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     .memo-page {
-      grid-template-columns: 1fr;
-      grid-template-rows: 170px minmax(0, 1fr);
+      width: 100%;
+      max-width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(150px, 34vh) minmax(0, 1fr);
+      border-left: none;
+      overflow: hidden;
     }
     .memo-sidebar {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
       border-right: none;
       border-bottom: 1px solid var(--line-strong);
+      overflow: hidden;
     }
-    .memo-editor-wrap { padding: 10px; }
+    .memo-sidebar-head,
+    .memo-sync-bar,
+    .memo-list {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .memo-sidebar-head { padding: 9px 12px; }
+    .memo-new-btn { flex-shrink: 0; padding: 6px 12px; font-size: 12px; }
+    .memo-sync-bar { padding: 7px 12px; }
+    .memo-editor-wrap {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .memo-editor-card {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .memo-editor-head {
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .memo-title-input {
+      flex: 1 1 150px;
+      min-width: 0;
+      font-size: 16px;
+    }
+    .memo-head-sync {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      padding: 3px 8px;
+    }
+    .memo-save-status { font-size: 10.5px; }
   }
 
   @media (max-width: 680px) {
@@ -1581,6 +1631,19 @@
     }
     .btn-today { padding: 6px 9px; font-size: 12px; }
     .menu-pop { right: 0; left: auto; max-width: calc(100vw - 16px); }
+    .app.memo-mode .period-nav,
+    .app.memo-mode #undoBtn,
+    .app.memo-mode #todayBtn,
+    .app.memo-mode #linkModeBtn,
+    .app.memo-mode #addEpicBtn,
+    .app.memo-mode #addNoteBtn {
+      display: none !important;
+    }
+    .app.memo-mode .toolbar-actions {
+      width: auto;
+      margin-left: auto;
+      padding-top: 0;
+    }
     .subbar {
       flex-wrap: wrap;
       padding: 6px 10px;
@@ -5261,7 +5324,11 @@
     if (linkMode) setLinkMode(false);
     const tb = document.querySelector('.toolbar');
     const mp = document.getElementById('memoPage');
-    if (tb && mp) mp.style.top = `${tb.offsetHeight}px`;
+    if (tb && mp) {
+      requestAnimationFrame(() => {
+        mp.style.top = `${tb.offsetHeight}px`;
+      });
+    }
     if (isMemo) {
       renderMemoPage();
     } else {

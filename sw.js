@@ -1,4 +1,4 @@
-const CACHE_NAME = 'petaboard-v19';
+const CACHE_NAME = 'petaboard-v20';
 const ASSETS = [
   './',
   './index.html',
